@@ -1,0 +1,256 @@
+# Analysis code
+
+Scripts reproducing every result in *Pseudoreplication and unstated analysis units in
+reanalyses of a widely reused tuberculosis progression cohort: an audit and a worked
+example*.
+
+The paper has two parts. Part I documents one analytical error and one reporting gap in
+the reuse of the public ACS deposit. The 355 sequencing runs come from 144 participants
+and the deposit carries no participant identifier, so treating runs as independent is
+pseudoreplication; and the field distributed as `bin` is the study supplement's
+`Demographic Bin` column, an age-and-sex-ordered stratum rather than a timepoint. Part II
+is the worked example: whether cell-type composition adds to the RISK6geo signature.
+
+`bin_forensics3.py` carries the decisive test for the stratum reading: Spearman(bin
+number, mean age) = +0.985, with 9 of 32 bins containing no progressor, which no matched
+set can.
+
+## The analysis set
+
+`analysis_set.py` holds one rule, used by every script that fits a model. The mapping
+resolves 355 runs to **144 participants**. Two of them, `07_0407` and `09_0529`, carry
+both a case and a control label between GEO and the supplement, and the manuscript
+excludes them, so the primary analysis set is **142 participants and 351 samples**.
+
+Counts that describe the mapping are reported over 144. Counts that describe a fitted
+model are reported over 142. Set `TB_ANALYSIS_SET=144` to keep the two, which is useful
+only for showing what the exclusion changes.
+
+This rule used to live nowhere. Whether a script ran at 142 or at 144 depended on which
+derived table it happened to load, and on 2026-11-19 section 2 of the manuscript was
+found to be reporting rejection rates computed at 144 next to a table labelled 142. The
+module exists so that the analysis set is a decision a reader can see.
+
+## Requirements
+
+Python 3.12 with:
+
+```
+numpy==2.5.4  scipy==1.18.1  pandas==3.1.1  scikit-learn==1.9.1
+statsmodels==0.15.0  matplotlib==3.11.2  openpyxl  python-calamine
+```
+
+## Data
+
+Scripts read their inputs from the directory given by `TB_DATA_DIR`, defaulting to the
+directory holding the scripts. Populate it as follows. Nothing here is redistributed:
+every file is fetched from its original source:
+
+```bash
+export TB_DATA_DIR=./data
+mkdir -p $TB_DATA_DIR/{acs_recount,gc6,til10,annot,lm22_check}
+
+# discovery cohort (ACS; Zak 2016)
+curl -L -o $TB_DATA_DIR/acs_recount/gene_sums.gz \
+  https://duffel.rail.bio/recount3/human/data_sources/sra/gene_sums/65/SRP071965/sra.gene_sums.SRP071965.G026.gz
+curl -L -o $TB_DATA_DIR/acs_recount/meta.gz \
+  https://duffel.rail.bio/recount3/human/data_sources/sra/metadata/65/SRP071965/sra.sra.SRP071965.MD.gz
+
+# validation cohort (GC6-74; Suliman 2018)
+curl -L -o $TB_DATA_DIR/gc6/gene_sums.gz \
+  https://duffel.rail.bio/recount3/human/data_sources/sra/gene_sums/58/SRP098758/sra.gene_sums.SRP098758.G026.gz
+curl -L -o $TB_DATA_DIR/gc6/meta.gz \
+  https://duffel.rail.bio/recount3/human/data_sources/sra/metadata/58/SRP098758/sra.sra.SRP098758.MD.gz
+
+# GENCODE v26 gene -> symbol map (matches recount3 annotation G026)
+curl -L https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_26/gencode.v26.annotation.gtf.gz \
+  | gzcat | awk -F'\t' '$3=="gene"' \
+  | sed -E 's/.*gene_id "([^"]+)".*gene_type "([^"]+)".*gene_name "([^"]+)".*/\1\t\2\t\3/' \
+  > $TB_DATA_DIR/annot/gencode_v26_genes.tsv
+
+# TIL10 signature (quanTIseq, GPL-3)
+curl -L -o $TB_DATA_DIR/til10/TIL10_signature.txt \
+  https://raw.githubusercontent.com/federicomarini/quantiseqr/master/inst/extdata/TIL10_signature.txt
+
+# LM22 signature (Newman 2015 Supplementary Table 1). Free, no registration.
+# Use permitted for academic research; NOT redistributable, hence fetched not shipped.
+curl -L -o $TB_DATA_DIR/lm22_check/lm22_suppl.xls \
+  'https://static-content.springer.com/esm/art%3A10.1038%2Fnmeth.3337/MediaObjects/41592_2015_BFnmeth3337_MOESM207_ESM.xls'
+```
+
+Then build the two derived inputs:
+
+```bash
+python3 ../zenodo-deposit/derive_participant_map.py $TB_DATA_DIR/acs_recount/meta.gz \
+  > $TB_DATA_DIR/acs_recount/acs_participant_map.tsv
+
+gzcat $TB_DATA_DIR/gc6/meta.gz | awk -F'\t' 'NR>1{
+  run=$2; a=$24; sid=""; grp=""; site=""; age=""; sex="";
+  n=split(a,P,"|");
+  for(i=1;i<=n;i++){ split(P[i],kv,";;");
+    if(kv[1]=="subjectid") sid=kv[2]; else if(kv[1]=="group") grp=kv[2];
+    else if(kv[1]=="site") site=kv[2]; else if(kv[1]=="age") age=kv[2];
+    else if(kv[1]=="gender") sex=kv[2] }
+  print run"\t"sid"\t"grp"\t"site"\t"age"\t"sex }' > $TB_DATA_DIR/gc6/samplesheet_raw.tsv
+```
+
+`derive_participant_map.py` parses identity out of the deposit, and it returns **198**
+participants. That is the error Part I describes: the 91 test-set run titles carry a
+per-sample lane label rather than a participant code, so each becomes its own
+participant. The correct mapping is the one published with the study, committed as
+`review/participant_map_zak144.tsv`, and it gives **144**. Copy it into `$TB_DATA_DIR`,
+because `analysis_set.py` reads it:
+
+```bash
+cp ../../review/participant_map_zak144.tsv $TB_DATA_DIR/
+```
+
+**The GENCODE map must have three tab-separated columns** (gene id, gene type, gene
+name), which is what the `sed` command above produces. A two-column file parses without
+error and maps every signature gene to nothing. On 2026-11-19 `deconv_til10.py` mapped 0
+of 170 TIL10 genes and `deconv_lm22_both.py` 9 of 547, and both wrote proportion tables
+that summed to 1 and looked plausible; the joint test on those tables came out at
+p = 0.61 where the real one is p = 0.035. Both scripts now abort instead. Check the
+column count if a mapping rate looks wrong:
+
+```bash
+awk -F'\t' 'NR==1{print NF" columns"}' $TB_DATA_DIR/annot/gencode_v26_genes.tsv   # 3
+```
+
+The ACS sample sheet (`acs_recount/acs_samplesheet.tsv`, columns run/group/bin/age/
+gender/ethnicity/qft/tst) is derived from the GEO series characteristics for GSE79362:
+
+```bash
+python3 derive_acs_samplesheet.py        # reads acs_recount/meta.gz, writes the sheet
+```
+
+Two notes from running it on 2026-11-16. **`qft` is not in the GEO
+characteristics**. The available keys are age, bin, ethnicity, gender, group,
+tissue, tst, so the sheet has 6 of the 7 columns listed above and no script can
+produce the seventh from this source. And the GSM→run join comes from the
+recount3 `experiment_title` (`"GSM2093170: Non-progressor (...)"`), not from a
+separate mapping file.
+
+## Running
+
+Order matters: deconvolution writes proportion files the model scripts read.
+
+| Step | Script | Produces |
+|---|---|---|
+| 1 | `deconv_lm22.py` | `lm22_proportions.tsv` |
+| 2 | `deconv_til10.py` | `til10_proportions_{acs,gc6}.tsv` |
+| 3 | `gt_cluster.py` | primary clustered analysis (Table 1, Figure 1) |
+| 4 | `gt_compalone.py` | composition-alone AUCs |
+| 5 | `gt_mde.py` | grouped-CV out-of-sample ΔAUC |
+| 5b | `figure_inputs.py` | every number the figures plot, all three references, to JSON |
+| 6 | `check_null.py` | operating-point permutation null (Figure 2A) |
+| 7 | `gt_sens.py`, `gt_sens2.py` | clustering sensitivity, ACS-score constructions |
+| 8 | `validate_gc6.py` | validation cohort |
+| 9 | `til10_test.py`, `til10_gc6*.py` | TIL10 models |
+| 10 | `make_figures.py` | Figures 1–3 (PNG 300 dpi + SVG) |
+| 11 | `build_pdf.py` | typesets the manuscript |
+
+**Primary (RISK6geo) analyses, which produce the numbers in the paper:**
+
+| Script | Produces |
+|---|---|
+| `risk6_score.py` | RISK6geo scores for both cohorts (`risk6_{acs,gc6}.tsv`) |
+| `risk6_full.py` | the five-combination grid, calibration, decision curves |
+| `risk6_rest.py` | permutation Wald, matched-set/site adjustment, CLR/ridge |
+| `verify_findings.py` | **Findings 1 and 3**: participant parse, `bin` structure |
+| `pseudo_risk6.py` | **Finding 2**: false-positive inflation under both specifications |
+| `mlr_definitions.py` | monocyte-to-lymphocyte AUCs, scored directly (see caution below) |
+| `quickpower.py` | the power simulation table |
+
+Legacy scripts against the gene-level surrogate comparator (`gt_*.py`, `revision_456.py`,
+`round2_45.py`, `complete_grid.py`, `verify_interaction.py`) are retained because the
+pseudoreplication demonstration and the comparator-sensitivity analysis cite them, but no
+primary result depends on them.
+
+**Part I, the dataset findings, which carry the paper:**
+
+| Script | Produces |
+|---|---|
+| `verify_findings.py` | Finding 1 participant parse (355 -> 198, 0 conflicts); Finding 3 bin/participant structure |
+| `bin_forensics.py` | tests (and rejects) the matched-set reading: integer age, case-free bins, bin-vs-demographics |
+| `bin_forensics2.py` | which bins split a demographic cell; site-prefix check |
+| `bin_forensics3.py` | **the decisive test**: Spearman(bin number, mean age) = +0.985 |
+| `pseudo_risk6_4k.py` | Finding 2 at 4000 permutations (run-level 33.1%, clustered 6.6%) |
+| `strat_perm.py` | within-stratum vs unstratified permutation (they agree) |
+| `cr2_test.py` | CR2 / Bell-McCaffrey small-sample correction: 5.1% vs CR0 6.1% |
+| `audit/audit_table.py` | the literature audit -> `supplementary_audit_table.csv` |
+| `audit/*.py` | PMC retrieval, accession-context extraction, quote verification |
+
+**Part II, the worked example:**
+
+| Script | Produces |
+|---|---|
+| `risk6_score.py` | RISK6geo scores both cohorts |
+| `risk6_full.py` | the grid, calibration, decision curves |
+| `risk6_rest.py` | permutation Wald, stratum/site adjustment, CLR/ridge |
+| `deconv_lm22_both.py` | LM22 proportions, `COHORT=acs` or `COHORT=gc6` |
+| `lm22_gc6_model.py` | the sixth grid cell (GC6-74 LM22) |
+| `mlr_definitions.py` | monocyte/myeloid ratio AUCs, scored directly |
+| `powercurve200.py` | the power curve (200 replicates per beta, binomial CIs) |
+
+Note `powercurve.py` (12 replicates) is superseded by `powercurve200.py`; the smaller
+run is kept only because its non-monotonic output is what prompted the larger one.
+
+## A caution worth repeating
+
+`mlr_definitions.py` exists because of a mistake worth not repeating. Scoring a single
+covariate through a fitted logistic model, as `roc_auc_score(y, fit.predict(X))`, returns
+the raw AUC *or its complement*, depending on the sign the coefficient takes, because the
+fitted probability is monotone in the covariate. Doing that produced an apparent
+monocyte-ratio "direction flip" between cohorts (0.399 vs 0.656) that does not exist; the
+raw values are 0.601 and 0.656, both in the published direction. Score single covariates
+directly.
+
+Example:
+
+```bash
+TB_DATA_DIR=./data python3 gt_cluster.py
+```
+
+Expected from `verify_findings.py`, which parses identity out of the deposit and so
+reproduces the error rather than the corrected mapping:
+
+```
+runs                : 355
+participants        : 198
+case/control CONFLICTS: 0
+participants mapping to EXACTLY ONE bin: 198 / 198
+bins with ZERO progressors           : 9
+```
+
+The 0 conflicts are the point of section 1. A conflict check cannot detect the 91
+test-set runs being split into singletons, because a split participant holds one sample
+and so has nothing to conflict with. An external count is what catches it.
+
+Expected from `risk6_score.py`:
+
+```
+[ACS] RISK6geo AUC = 0.7845  (n=355)
+[GC6-74] RISK6geo AUC = 0.6855  (n=422)
+```
+
+Expected from `figure_inputs.py` on the corrected mapping, at the 142-participant
+analysis set:
+
+```
+fig1: acs  n=351  clusters=142  auc_base=0.7884  auc_full=0.8171  p_clustered=0.0346
+      gc6  n=422  clusters=329  auc_base=0.6855  auc_full=0.7088  p_clustered=0.0591
+fig3: acs  p_runlevel=0.000606
+```
+
+Mapping rates from the deconvolutions are the check that the annotation file is the right
+one: TIL10 169 of 170 genes (SQOR unmapped), LM22 542 of 547.
+
+## Notes
+
+- `gt_cluster.py` and `validate_gc6.py` are loaded by several later scripts via `exec`,
+  which is why they are not packaged as a module; each remains runnable on its own.
+- Random seeds are fixed. Bootstrap, permutation and cross-validation repeat counts are
+  stated in the manuscript beside each result.
+- The derived run-to-participant mapping for the discovery cohort is deliberately not
+  included; regenerate it with the command above.

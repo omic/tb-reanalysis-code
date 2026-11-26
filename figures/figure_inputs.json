@@ -1,0 +1,416 @@
+{
+ "_provenance": {
+  "source": "figure_inputs.py",
+  "reference": "TIL10, LM22 and marker-based",
+  "note": "computed from the TSVs; no literals"
+ },
+ "fig1": {
+  "acs": {
+   "auc_base": 0.7884,
+   "auc_full": 0.8171,
+   "p_clustered": 0.0346,
+   "n": 351,
+   "n_clusters": 142
+  },
+  "gc6": {
+   "auc_base": 0.6855,
+   "auc_full": 0.7088,
+   "p_clustered": 0.0591,
+   "n": 422,
+   "n_clusters": 329
+  }
+ },
+ "fig2": {
+  "acs.TIL10": {
+   "dauc": -0.0146,
+   "lo": -0.0616,
+   "hi": 0.0824,
+   "helps": 0.25,
+   "n_repeats": 20,
+   "n_boot": 300,
+   "repeat_sd": 0.0174
+  },
+  "gc6.TIL10": {
+   "dauc": -0.017,
+   "lo": -0.0431,
+   "hi": 0.0592,
+   "helps": 0.0,
+   "n_repeats": 20,
+   "n_boot": 300,
+   "repeat_sd": 0.0081
+  },
+  "acs.LM22": {
+   "dauc": -0.01,
+   "lo": -0.0513,
+   "hi": 0.0808,
+   "helps": 0.1,
+   "n_repeats": 20,
+   "n_boot": 300,
+   "repeat_sd": 0.0117,
+   "n": 351,
+   "n_clusters": 142,
+   "terms": 6
+  },
+  "gc6.LM22": {
+   "dauc": 0.0117,
+   "lo": -0.0225,
+   "hi": 0.0911,
+   "helps": 0.75,
+   "n_repeats": 20,
+   "n_boot": 300,
+   "repeat_sd": 0.0117,
+   "n": 422,
+   "n_clusters": 329,
+   "terms": 6
+  },
+  "acs.Marker": {
+   "dauc": -0.0014,
+   "lo": -0.0535,
+   "hi": 0.0846,
+   "helps": 0.65,
+   "n_repeats": 20,
+   "n_boot": 300,
+   "repeat_sd": 0.0183,
+   "n": 351,
+   "n_clusters": 142,
+   "terms": 6
+  },
+  "gc6.Marker": {
+   "dauc": -0.0255,
+   "lo": -0.0596,
+   "hi": 0.0587,
+   "helps": 0.05,
+   "n_repeats": 20,
+   "n_boot": 300,
+   "repeat_sd": 0.0116,
+   "n": 422,
+   "n_clusters": 329,
+   "terms": 6
+  }
+ },
+ "fig3": {
+  "p_runlevel": 0.000606,
+  "p_clustered": 0.034635,
+  "n": 351,
+  "n_clusters": 142,
+  "p_one_per_participant_median": 0.1586,
+  "one_per_participant_frac_sig": 0.19,
+  "one_per_participant_draws": 500,
+  "perm_n": 4000,
+  "perm_runlevel": 0.3935,
+  "perm_runlevel_ci": 0.0151,
+  "perm_clustered": 0.0638,
+  "perm_clustered_ci": 0.0076
+ },
+ "fig_unit": {
+  "_provenance": {
+   "source": "unit_vs_statistic.py via figure_inputs_item6.py",
+   "arms": {
+    "run_level": "W_run_hc0",
+    "participant_level": "W_clu_cr0",
+    "run_level_lrt": "LRT_run"
+   },
+   "note": "Both arms of the controlled contrast are the unscaled sandwich bread @ (sum_c s_c s_c') @ bread from the same fit, so the only difference between them is the cluster definition. run_level_lrt is the paper's published run-level statistic, kept so the decomposition can be drawn.",
+   "cap_note": "cap N keeps at most N runs per cluster by a seeded draw. cap 1 is a correctness check: every cluster is a singleton, so the two arms must coincide exactly."
+  },
+  "cells": {
+   "acs.LM22": {
+    "label": "ACS, LM22, 6 terms",
+    "cohort": "ACS",
+    "reference": "LM22",
+    "q": 6,
+    "n_runs": 351,
+    "n_clusters": 142,
+    "runs_per_cluster": 2.4718,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "acs_LM22_4000.json",
+    "run_level": {
+     "rate": 0.313,
+     "lo": 0.2986293433552951,
+     "hi": 0.3273706566447049,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.0965,
+     "lo": 0.08734931067623865,
+     "hi": 0.10565068932376136,
+     "n": 4000
+    },
+    "run_level_lrt": {
+     "rate": 0.337,
+     "lo": 0.3223513436657146,
+     "hi": 0.35164865633428544,
+     "n": 4000
+    }
+   },
+   "acs.Marker": {
+    "label": "ACS, surrogate, 6 terms",
+    "cohort": "ACS",
+    "reference": "Marker",
+    "q": 6,
+    "n_runs": 351,
+    "n_clusters": 142,
+    "runs_per_cluster": 2.4718,
+    "nperm": 4000,
+    "seed": 31,
+    "source_file": "acs_surr6_4000_seed31.json",
+    "run_level": {
+     "rate": 0.481,
+     "lo": 0.4655160310126893,
+     "hi": 0.4964839689873107,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.09425,
+     "lo": 0.08519536545326097,
+     "hi": 0.10330463454673904,
+     "n": 4000
+    },
+    "run_level_lrt": {
+     "rate": 0.513,
+     "lo": 0.49751007771484956,
+     "hi": 0.5284899222851505,
+     "n": 4000
+    }
+   },
+   "acs.TIL10": {
+    "label": "ACS, TIL10, 4 terms",
+    "cohort": "ACS",
+    "reference": "TIL10",
+    "q": 4,
+    "n_runs": 351,
+    "n_clusters": 142,
+    "runs_per_cluster": 2.4718,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "acs_TIL10_4000.json",
+    "run_level": {
+     "rate": 0.3845,
+     "lo": 0.36942392544791586,
+     "hi": 0.39957607455208416,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.0695,
+     "lo": 0.06161908457728419,
+     "hi": 0.07738091542271583,
+     "n": 4000
+    },
+    "run_level_lrt": {
+     "rate": 0.3975,
+     "lo": 0.3823339261013274,
+     "hi": 0.41266607389867266,
+     "n": 4000
+    }
+   },
+   "gc6.LM22": {
+    "label": "GC6-74, LM22, 6 terms",
+    "cohort": "GC6-74",
+    "reference": "LM22",
+    "q": 6,
+    "n_runs": 422,
+    "n_clusters": 329,
+    "runs_per_cluster": 1.2827,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "gc6_LM22_4000.json",
+    "run_level": {
+     "rate": 0.116,
+     "lo": 0.106076126885132,
+     "hi": 0.12592387311486802,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.06825,
+     "lo": 0.06043503379565849,
+     "hi": 0.07606496620434151,
+     "n": 4000
+    },
+    "run_level_lrt": {
+     "rate": 0.1185,
+     "lo": 0.10848395172236075,
+     "hi": 0.12851604827763924,
+     "n": 4000
+    }
+   },
+   "gc6.TIL10": {
+    "label": "GC6-74, TIL10, 4 terms",
+    "cohort": "GC6-74",
+    "reference": "TIL10",
+    "q": 4,
+    "n_runs": 422,
+    "n_clusters": 329,
+    "runs_per_cluster": 1.2827,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "gc6_TIL10_4000.json",
+    "run_level": {
+     "rate": 0.14175,
+     "lo": 0.13094077603271168,
+     "hi": 0.1525592239672883,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.06675,
+     "lo": 0.05901517112180237,
+     "hi": 0.07448482887819763,
+     "n": 4000
+    },
+    "run_level_lrt": {
+     "rate": 0.1435,
+     "lo": 0.13263535076037886,
+     "hi": 0.15436464923962112,
+     "n": 4000
+    }
+   }
+  },
+  "ladder": [
+   {
+    "cohort": "ACS",
+    "reference": "TIL10",
+    "cap": 1,
+    "cap_seed": 7,
+    "runs_per_cluster": 1.0,
+    "n_runs": 142,
+    "n_clusters": 142,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "acs_TIL10_cap1.json",
+    "run_level": {
+     "rate": 0.0485,
+     "lo": 0.041842650745229,
+     "hi": 0.055157349254771004,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.0485,
+     "lo": 0.041842650745229,
+     "hi": 0.055157349254771004,
+     "n": 4000
+    }
+   },
+   {
+    "cohort": "ACS",
+    "reference": "TIL10",
+    "cap": 2,
+    "cap_seed": 7,
+    "runs_per_cluster": 1.7254,
+    "n_runs": 245,
+    "n_clusters": 142,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "acs_TIL10_cap2.json",
+    "run_level": {
+     "rate": 0.1725,
+     "lo": 0.16079140924363652,
+     "hi": 0.18420859075636345,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.05625,
+     "lo": 0.0491097104838109,
+     "hi": 0.06339028951618911,
+     "n": 4000
+    }
+   },
+   {
+    "cohort": "ACS",
+    "reference": "TIL10",
+    "cap": 3,
+    "cap_seed": 7,
+    "runs_per_cluster": 2.1056,
+    "n_runs": 299,
+    "n_clusters": 142,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "acs_TIL10_cap3.json",
+    "run_level": {
+     "rate": 0.283,
+     "lo": 0.26904021044571225,
+     "hi": 0.2969597895542877,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.065,
+     "lo": 0.057360084424550234,
+     "hi": 0.07263991557544977,
+     "n": 4000
+    }
+   },
+   {
+    "cohort": "ACS",
+    "reference": "TIL10",
+    "cap": 0,
+    "cap_seed": null,
+    "runs_per_cluster": 2.4718,
+    "n_runs": 351,
+    "n_clusters": 142,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "acs_TIL10_4000.json",
+    "run_level": {
+     "rate": 0.3845,
+     "lo": 0.36942392544791586,
+     "hi": 0.39957607455208416,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.0695,
+     "lo": 0.06161908457728419,
+     "hi": 0.07738091542271583,
+     "n": 4000
+    }
+   },
+   {
+    "cohort": "GC6-74",
+    "reference": "TIL10",
+    "cap": 1,
+    "cap_seed": 7,
+    "runs_per_cluster": 1.0,
+    "n_runs": 329,
+    "n_clusters": 329,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "gc6_TIL10_cap1.json",
+    "run_level": {
+     "rate": 0.05475,
+     "lo": 0.04769996163308312,
+     "hi": 0.06180003836691688,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.05475,
+     "lo": 0.04769996163308312,
+     "hi": 0.06180003836691688,
+     "n": 4000
+    }
+   },
+   {
+    "cohort": "GC6-74",
+    "reference": "TIL10",
+    "cap": 0,
+    "cap_seed": null,
+    "runs_per_cluster": 1.2827,
+    "n_runs": 422,
+    "n_clusters": 329,
+    "nperm": 4000,
+    "seed": 909,
+    "source_file": "gc6_TIL10_4000.json",
+    "run_level": {
+     "rate": 0.14175,
+     "lo": 0.13094077603271168,
+     "hi": 0.1525592239672883,
+     "n": 4000
+    },
+    "participant_level": {
+     "rate": 0.06675,
+     "lo": 0.05901517112180237,
+     "hi": 0.07448482887819763,
+     "n": 4000
+    }
+   }
+  ],
+  "nominal": 0.05
+ }
+}

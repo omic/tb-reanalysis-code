@@ -1,0 +1,68 @@
+{
+  "fig_unit_vs_statistic.png": {
+    "axes": [
+      {
+        "title": "A. Same test, two analysis units",
+        "x": "False-positive rate at alpha = 0.05 (%)",
+        "y": "cell"
+      },
+      {
+        "title": "B. The inflation tracks the repetition",
+        "x": "Sequencing runs per participant",
+        "y": "False-positive rate at alpha = 0.05 (%)"
+      }
+    ],
+    "background": "#FFFFFF",
+    "caption": "The cost of the analysis unit, with the test statistic held fixed. Both arms are the same cluster-robust Wald test of the same composition block, computed from the same fitted models and referred to the same chi-square distribution over the same participant-level permutations; the only difference is whether a cluster is one sequencing run or one participant. A: all five cohort-by-specification cells, run-level against participant-level, ACS, surrogate, 6 terms 48.1% against 9.4%; ACS, TIL10, 4 terms 38.5% against 7.0%; ACS, LM22, 6 terms 31.3% against 9.7%; GC6-74, TIL10, 4 terms 14.2% against 6.7%; GC6-74, LM22, 6 terms 11.6% against 6.8%. B: the degree of repeated sampling walked down within ACS by keeping at most one, two or three runs per participant (1.00 runs per participant 4.9%, 1.73 runs per participant 17.2%, 2.11 runs per participant 28.3%, 2.47 runs per participant 38.5%), with GC6-74 for comparison at its own 1.28 runs per participant. At one run per participant every cluster is a singleton, so the two arms are the same estimator and coincide exactly, which is a check on the construction rather than a result. Error bars are Monte Carlo 95% intervals over 4000 permutations.",
+    "dpi": 300,
+    "file": "fig_unit_vs_statistic.png",
+    "height_in": 3.9,
+    "kind": "dumbbell + line",
+    "marks": [
+      {
+        "colour": "#D55E00",
+        "meaning": "cluster = sequencing run",
+        "shape": "circle"
+      },
+      {
+        "colour": "#0072B2",
+        "meaning": "cluster = participant",
+        "shape": "circle"
+      },
+      {
+        "colour": "#808080",
+        "meaning": "nominal 5%",
+        "shape": "line --"
+      }
+    ],
+    "n_per_group": {
+      "acs.LM22": {
+        "clusters": 142,
+        "permutations": 4000,
+        "runs": 351
+      },
+      "acs.Marker": {
+        "clusters": 142,
+        "permutations": 4000,
+        "runs": 351
+      },
+      "acs.TIL10": {
+        "clusters": 142,
+        "permutations": 4000,
+        "runs": 351
+      },
+      "gc6.LM22": {
+        "clusters": 329,
+        "permutations": 4000,
+        "runs": 422
+      },
+      "gc6.TIL10": {
+        "clusters": 329,
+        "permutations": 4000,
+        "runs": 422
+      }
+    },
+    "source_table": "figure_inputs.json fig_unit, from unit_vs_statistic.py",
+    "width_in": 7.9
+  }
+}

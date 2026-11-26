@@ -1,0 +1,11 @@
+# Union of both papers' requirements; each paper's code/README.md is authoritative.
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+matplotlib
+h5py
+fsspec
+aiohttp
+requests
