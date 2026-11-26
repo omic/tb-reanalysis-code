@@ -88,20 +88,6 @@
    "terms": 6
   }
  },
- "fig3": {
-  "p_runlevel": 0.000606,
-  "p_clustered": 0.034635,
-  "n": 351,
-  "n_clusters": 142,
-  "p_one_per_participant_median": 0.1586,
-  "one_per_participant_frac_sig": 0.19,
-  "one_per_participant_draws": 500,
-  "perm_n": 4000,
-  "perm_runlevel": 0.3935,
-  "perm_runlevel_ci": 0.0151,
-  "perm_clustered": 0.0638,
-  "perm_clustered_ci": 0.0076
- },
  "fig_unit": {
   "_provenance": {
    "source": "unit_vs_statistic.py via figure_inputs_item6.py",

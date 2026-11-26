@@ -117,66 +117,12 @@ save(fig, "fig2_insample_vs_outofsample",
      outdir=OUT)
 
 # ---------------------------------------------------------------- Figure 3
-f3 = D["fig3"]
-fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.5))
-
-ax = axes[0]
-tests = [f"Run-level LRT\n({f3['n']} runs as\nindependent)",
-         "One sample per\nparticipant (median)",
-         "Participant-\nclustered Wald"]
-pvals = [f3["p_runlevel"], f3["p_one_per_participant_median"], f3["p_clustered"]]
-ys = np.arange(len(tests))[::-1]
-ax.barh(ys, [-np.log10(p) for p in pvals], color=[R, B, B], height=0.55, zorder=3)
-ax.axvline(-np.log10(0.05), color=G, ls="--", lw=1.2, zorder=4)
-ax.text(-np.log10(0.05) + 0.06, ys[0] + 0.42, "p = 0.05", color=G, fontsize=7.5)
-for p, yy in zip(pvals, ys):
-    xp = -np.log10(p)
-    off = 0.30 if abs(xp - (-np.log10(0.05))) < 0.45 else 0.06
-    ax.text(xp + off, yy, f"p = {p:g}", va="center", fontsize=8)
-ax.set_yticks(ys); ax.set_yticklabels(tests, fontsize=7.8)
-ax.set_xlabel("−log10(p)")
-ax.set_xlim(0, -np.log10(min(pvals)) * 1.25)
-ax.set_title("A. The same data, three tests", fontsize=9.5, loc="left")
-
-ax = axes[1]
-ax.axhline(0.05, color=G, ls="--", lw=1.2, zorder=2)
-vals = [f3["perm_runlevel"], f3["perm_clustered"], 0.05]
-errs = [f3["perm_runlevel_ci"], f3["perm_clustered_ci"], 0.0]
-labs = [pct(f3["perm_runlevel"]), pct(f3["perm_clustered"]), "5% (nominal)"]
-cols3 = [R, B, G]
-ax.bar(range(len(vals)), vals, color=cols3, width=0.6, zorder=3,
-       yerr=errs, capsize=2.5, ecolor="#333333", error_kw={"lw": 0.9})
-for i, (v, lab, col) in enumerate(zip(vals, labs, cols3)):
-    ax.text(i, v + 0.018, lab, ha="center", fontsize=8 if i < 2 else 7, color=col)
-ax.set_xticks(range(len(vals)))
-ax.set_xticklabels(["Run-level", "Participant-\nclustered", "Nominal"], fontsize=7.6)
-ax.set_ylabel("Rejection rate at α = 0.05 (fraction)")
-ax.set_ylim(0, max(vals) * 1.25)
-ax.set_title("B. False-positive rate when clustering is ignored", fontsize=9.5, loc="left")
-
-fig.tight_layout()
-save(fig, "fig3_clustering",
-     caption=(f"A: the same comparison under three treatments of the repeated sampling, four-term "
-              f"RISK6geo specification. Treating the {f3['n']} runs as independent gives "
-              f"p = {f3['p_runlevel']:g}; taking one sample per participant gives a median "
-              f"p = {f3['p_one_per_participant_median']:g} across "
-              f"{f3['one_per_participant_draws']} draws; clustering by participant gives "
-              f"p = {f3['p_clustered']:g}. B: with progressor status permuted at participant level "
-              f"({f3['perm_n']} permutations), the run-level test rejects at alpha = 0.05 in "
-              f"{pct(f3['perm_runlevel'])} of replicates against a nominal 5%, and the "
-              f"participant-clustered test in {pct(f3['perm_clustered'])}. Error bars are Monte "
-              f"Carlo 95% intervals. Panel A uses the four-term RISK6geo specification; the "
-              f"six-term surrogate is derived from the expression matrix rather than a table."),
-     kind="bar",
-     axes_desc=[{"title": "A. The same data, three tests", "x": "-log10(p)", "y": ""},
-                {"title": "B. False-positive rate when clustering is ignored",
-                 "x": "", "y": "Rejection rate at alpha = 0.05 (fraction)"}],
-     n_per_group={"samples": f3["n"], "participants": f3["n_clusters"],
-                  "permutations": f3["perm_n"]},
-     source_table="figure_inputs.py",
-     marks=[{"colour": R, "shape": "bar"}, {"colour": B, "shape": "bar"},
-            {"colour": G, "shape": "line --"}],
-     outdir=OUT)
+# Figure 3, the old clustering figure, was removed on 2026-11-26 with the
+# promotion of the rebuilt manuscript. Its panel A compared three treatments of
+# one observed p-value and its panel B moved the test statistic and the analysis
+# unit together; both are superseded by fig_unit_vs_statistic, which
+# make_figure_unit.py draws. A clean checkout should not produce a figure the
+# paper does not use.
 
 print("figures written to", OUT, "from", SRC)
 for f in sorted(os.listdir(OUT)):
