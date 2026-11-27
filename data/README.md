@@ -5,7 +5,8 @@
 The TIL10 signature matrix of quanTIseq (Finotello et al. 2019), 170 genes and 10
 immune cell types.
 
-**This file is NOT covered by this repository's MIT licence.** quanTIseq is
+**This file is NOT covered by this repository's MIT licence**, as recorded in
+`NOTICE` at the repository root. quanTIseq is
 distributed under the **GNU General Public License v3.0**, and this file is
 redistributed here under those terms, which permit redistribution with
 attribution and licence notice. Cite Finotello et al. 2019 if you use it.
@@ -24,9 +25,14 @@ public. Withholding it would add nothing to participant confidentiality while
 making the central correction harder to check. It carries no clinical values,
 only the run-to-participant linkage.
 
-It can also be re-derived from the deposit's own public metadata by
-`code/derive_participant_map.py`, with the four validation checks reported in
-section 1 of the paper, so you need not trust this copy.
+`data/participant_map_zak144.tsv` is transcribed from `SupTab6_RNASeqMetadata`
+in Supplementary Appendix 2 of Zak et al. No script in this deposit produces it.
+What validates it is a single external assertion, that the recovered total equals
+144. `analysis/derive_participant_map.py` is included because Results 1 reports
+its output: it recovers participant identity from the recount3 `experiment_title`
+free text and yields 198 participants, which is the recovery failure the paper
+describes. It is not an alternative derivation of the shipped mapping, and its
+internal conflict check cannot detect the error.
 
 SHA-256: f01b69abd1ac24e86fe1df0ceb56f459dc4c2f60f9d4ae26a1f277ed9bcf688b
 Bytes: 32174

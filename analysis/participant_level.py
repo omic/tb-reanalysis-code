@@ -28,9 +28,10 @@ from sklearn.metrics import roc_auc_score
 import analysis_set
 
 B = _os.environ.get("TB_DATA_DIR", _os.path.dirname(_os.path.abspath(__file__)))
-REPO = _os.environ.get("TB_REPO_DIR", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
-MAP = _os.path.join(REPO, "papers", "00_research", "tb-reanalysis", "review",
-                    "participant_map_zak144.tsv")
+# resolved through analysis_set so there is one search path, not two
+MAP = analysis_set._find_map(B)
+if MAP is None:
+    raise SystemExit("ABORT: participant_map_zak144.tsv not found; see analysis/README.md")
 
 TIL10_G = {"T": ["T.cells.CD4", "T.cells.CD8", "Tregs"], "B": ["B.cells"],
            "NK": ["NK.cells"], "Neu": ["Neutrophils"],

@@ -1,0 +1,14 @@
+NOTICE
+
+This repository is licensed MIT (see LICENSE), with one exception.
+
+EXCEPTION. One file is not covered by the MIT licence:
+
+  data/til10/TIL10_signature.txt
+
+It is the TIL10 signature matrix from quanTIseq (Finotello et al. 2019),
+redistributed under the GNU General Public License v3.0. Those terms permit
+redistribution with attribution and a licence notice. Cite Finotello et al.
+2019 if you use it. See data/README.md.
+
+Everything else in this repository is MIT, Copyright (c) 2026 Omic Inc.

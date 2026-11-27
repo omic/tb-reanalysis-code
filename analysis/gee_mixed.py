@@ -9,7 +9,7 @@
     will ask why a repeated-measures binary outcome is handled only by adjusting
     standard errors rather than by modelling the correlation.
 
-Run with TB_DATA_DIR pointing at a populated data directory, as code/analysis/README.md
+Run with TB_DATA_DIR pointing at a populated data directory, as analysis/README.md
 describes.
 """
 import os as _os
@@ -17,10 +17,13 @@ import numpy as np, pandas as pd, statsmodels.api as sm
 from scipy import stats
 import analysis_set
 B=_os.environ.get("TB_DATA_DIR",".")
-REPO=_os.environ.get("TB_REPO_DIR", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 
 # ---- (1) are any draws sequenced more than once? ----
-z=pd.read_csv(_os.path.join(REPO,"papers","00_research","tb-reanalysis","review","participant_map_zak144.tsv"),sep="\t")
+# resolved through analysis_set so there is one search path, not two
+_MAP=analysis_set._find_map(B)
+if _MAP is None:
+    raise SystemExit("ABORT: participant_map_zak144.tsv not found; see analysis/README.md")
+z=pd.read_csv(_MAP,sep="\t")
 print("committed map columns:",list(z.columns))
 dup=z.groupby(["participant_id","draw"]).size()
 print(f"rows {len(z)}  unique participant-draw pairs {len(dup)}")

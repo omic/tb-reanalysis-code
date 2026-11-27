@@ -37,8 +37,8 @@ def conflicted(base):
         raise SystemExit(
             "ABORT: participant_map_zak144.tsv not found. The analysis set cannot be "
             "determined without it, and guessing it is how a run at 144 participants "
-            "ends up reported as a run at 142. Copy it from "
-            "papers/00_research/tb-reanalysis/review/ into $TB_DATA_DIR."
+            "ends up reported as a run at 142. It ships at data/ in this deposit; "
+            "copy it into $TB_DATA_DIR if you have moved the data elsewhere."
         )
     z = pd.read_csv(path, sep="\t")
     z["y"] = z["group"].str.contains("case").astype(int)
@@ -52,6 +52,9 @@ def _find_map(base):
     here = _os.path.dirname(_os.path.abspath(__file__))
     for p in (_os.path.join(base, "participant_map_zak144.tsv"),
               _os.path.join(here, "participant_map_zak144.tsv"),
+              # the published deposit ships it here
+              _os.path.join(here, "..", "data", "participant_map_zak144.tsv"),
+              # the research repo keeps it here
               _os.path.join(here, "..", "..", "review", "participant_map_zak144.tsv")):
         if _os.path.exists(p):
             return p

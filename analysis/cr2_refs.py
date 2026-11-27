@@ -16,7 +16,6 @@ from scipy import stats
 import statsmodels.api as sm
 
 B = _os.environ.get("TB_DATA_DIR", _os.path.dirname(_os.path.abspath(__file__)))
-REPO = _os.environ.get("TB_REPO_DIR", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 
 COHORT = sys.argv[1] if len(sys.argv) > 1 else "acs"
 REF = sys.argv[2] if len(sys.argv) > 2 else "TIL10"
