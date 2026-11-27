@@ -131,6 +131,14 @@ produce the seventh from this source. And the GSM→run join comes from the
 recount3 `experiment_title` (`"GSM2093170: Non-progressor (...)"`), not from a
 separate mapping file.
 
+Two result files are shipped rather than regenerated, because the paper cites them
+and a citation should resolve to something a reader can open:
+`data/supplementary_audit_table.csv`, the adjudicated literature audit, and
+`data/permutation_pvalue.json`, the permutation p-values for the observed
+statistic with their seed, draw count, statistic and per-scheme Monte Carlo error.
+`permutation_pvalue.py` writes the second to $TB_DATA_DIR and refuses to reuse a
+cached cell whose seed, draw count or statistic does not match the current run.
+
 ## Running
 
 Order matters: deconvolution writes proportion files the model scripts read.
