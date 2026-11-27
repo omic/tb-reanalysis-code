@@ -9,12 +9,18 @@
     will ask why a repeated-measures binary outcome is handled only by adjusting
     standard errors rather than by modelling the correlation.
 
-Run with TB_DATA_DIR pointing at a populated data directory, as analysis/README.md
+Run with TB_DATA_DIR pointing at a populated data directory, as the README beside this script
 describes.
 """
 import os as _os
 import numpy as np, pandas as pd, statsmodels.api as sm
 from scipy import stats
+# `python -I` omits this script's own directory from sys.path, so the sibling
+# import below fails in isolated mode, which is how code from a downloaded
+# deposit ought to be run. Self-contained on purpose: some of these files
+# import the sibling before importing anything else.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
 import analysis_set
 B=_os.environ.get("TB_DATA_DIR",".")
 
@@ -22,7 +28,7 @@ B=_os.environ.get("TB_DATA_DIR",".")
 # resolved through analysis_set so there is one search path, not two
 _MAP=analysis_set._find_map(B)
 if _MAP is None:
-    raise SystemExit("ABORT: participant_map_zak144.tsv not found; see analysis/README.md")
+    raise SystemExit("ABORT: participant_map_zak144.tsv not found; see the README beside this script")
 z=pd.read_csv(_MAP,sep="\t")
 print("committed map columns:",list(z.columns))
 dup=z.groupby(["participant_id","draw"]).size()

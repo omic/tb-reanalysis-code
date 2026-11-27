@@ -120,6 +120,12 @@ SYM = {"GBP5": "ENSG00000154451", "FCGR1A": "ENSG00000150337", "FCGR1B": "ENSG00
        "ETV7": "ENSG00000010030", "TAP1": "ENSG00000168394", "ANKRD22": "ENSG00000152766",
        "SEPT4": "ENSG00000108387"}
 
+# `python -I` omits this script's own directory from sys.path, so the sibling
+# import below fails in isolated mode, which is how code from a downloaded
+# deposit ought to be run. Self-contained on purpose: some of these files
+# import the sibling before importing anything else.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
 import analysis_set
 
 

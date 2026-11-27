@@ -7,6 +7,11 @@ Strips the internal-review notes, places the three figures at their callouts,
 and renders tables in a journal style.
 """
 import pathlib, re, base64, sys
+# `python -I` omits both the script's directory and the cwd from sys.path, so the
+# sibling `pdf_style` import below fails without this. build_supplement.py has
+# carried the same line since it was written; this one did not, and the asymmetry
+# meant the supplement built under -I and the manuscript did not.
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import markdown
 
 # WeasyPrint gives the better typesetting, but it needs native GTK/Pango, which is
@@ -261,6 +266,12 @@ else:
     simple = for_xhtml2pdf(CSS)
     doc = (f"<html><head><meta charset='utf-8'><style>{simple}</style></head>"
            f"<body>{html_body}</body></html>")
+    # xhtml2pdf reads resources ONLY from the process working directory, so the
+    # vendored @font-face files are unreadable from anywhere else and the page
+    # falls back to unembedded base-14 faces with status.err still 0. font_cwd()
+    # carries the experiment that established this.
+    from pdf_style import font_cwd
+    _os.chdir(font_cwd())
     with open(OUT, "wb") as fh:
         status = pisa.CreatePDF(doc, dest=fh, encoding="utf-8",
                                 path=str(BASE) + _os.sep)
@@ -269,6 +280,12 @@ else:
 
 print("wrote", OUT, OUT.stat().st_size, "bytes")
 print("engine:", ENGINE)
+
+# The size of this file is a tell, and it was read too late once: 367,720 bytes
+# against 426,091 was the whole DejaVu subset missing. Assert the embedding, not
+# the size, because only one of the two says why.
+from pdf_style import assert_fonts_embedded
+assert_fonts_embedded(str(OUT))
 print("figure images in the rendered HTML:", _imgs)
 print("superscript markers converted:", _n_sup)
 

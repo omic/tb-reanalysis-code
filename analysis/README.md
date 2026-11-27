@@ -176,7 +176,7 @@ primary result depends on them.
 | `bin_forensics2.py` | which bins split a demographic cell; site-prefix check |
 | `bin_forensics3.py` | **the decisive test**: Spearman(bin number, mean age) = +0.985 |
 | `pseudo_risk6_4k.py` | Finding 2 at 4000 permutations (run-level 33.1%, clustered 6.6%) |
-| `strat_perm.py` | within-stratum vs unstratified permutation (they agree) |
+| `strat_perm.py` | within-stratum against unstratified permutation. [CORRECTED 2026-11-27, was annotated "they agree".] At 2000 replicates on `zak_bin` the RUN-LEVEL rates agree, 40.4% against 40.0%, and the CLUSTERED rates do not: 7.2% [6.1, 8.4] unstratified against 5.4% [4.4, 6.4] within stratum, where only the second contains the nominal 5% |
 | `cr2_test.py` | CR2 / Bell-McCaffrey small-sample correction: 5.1% vs CR0 6.1% |
 | `audit/audit_table.py` | the literature audit -> `supplementary_audit_table.csv` |
 | `audit/*.py` | PMC retrieval, accession-context extraction, quote verification |
@@ -195,6 +195,44 @@ primary result depends on them.
 
 Note `powercurve.py` (12 replicates) is superseded by `powercurve200.py`; the smaller
 run is kept only because its non-monotonic output is what prompted the larger one.
+
+**Everything else in this directory, so that the mapping is complete.**
+[ADDED 2026-11-27.] The tables above, with their `gt_*.py`, `audit/*.py` and
+`til10_gc6*.py` families, account for 50 of the 71 scripts here. The 21 below were
+undocumented, which made this README's own promise false for them, including
+`unit_vs_statistic.py`, which produces the main text's headline contrast, and
+`one_sample_per_participant.py`, which produces Supplementary S5. Each entry is
+taken from the script's own docstring and the result it feeds.
+
+| Script | Produces |
+|---|---|
+| `unit_vs_statistic.py` | the controlled contrast: six arms separating the analysis unit from the test statistic, and the source of the run-level 38.5% and participant-level 7.0% in the main text |
+| `perm_canonical.py` | null rejection RATES for the ACS permutation arms at 4000 draws, LRT and scaled CR0 at seed 31; not permutation p-values |
+| `permutation_pvalue.py` | permutation p-values for the OBSERVED statistic, four cohort-by-reference cells, stratified and unstratified, to `permutation_pvalue.json` |
+| `one_sample_per_participant.py` | Supplementary S5: discarding the repeated sampling instead of modelling it |
+| `surrogate_oos.py` | the gene-level surrogate's out-of-sample delta-AUC at the primary analysis set |
+| `participant_level.py` | the participant-level analysis, and the bin correlation on the appendix's column |
+| `balanced_fit.py` | the sample-level fitting weight check: what a participant contributing more rows does to the fit |
+| `full_boot.py` | the bootstrap of the ENTIRE cross-validation procedure, not of fixed out-of-fold predictions |
+| `gee_mixed.py` | the GEE and mixed-model comparison asked for on 2026-11-19 |
+| `cr2_both.py` | the CR2 small-sample cluster correction for both cohorts |
+| `cr2_refs.py` | CR0 and CR2 null rejection rates for one cohort by one deconvolution reference |
+| `cr2_simulation.py` | whether the CR2 correction reaches nominal, and where it stops |
+| `validate_ids.py` | that the recovered participant identities are right, not merely free of case/control conflicts |
+| `bin_test.py` | the matched-set hypothesis tested against the DOCUMENTED matching |
+| `gc6_power.py` | the GC6-74 power calculation, extending `validate_gc6.py`. It carries no docstring |
+| `figure_inputs_item6.py` | the item 6 block of `figure_inputs.json`, derived from the result JSONs only |
+| `figspec.py` | the figure standard: sizes, fonts and colours every figure script imports |
+| `make_figure_unit.py` | the primary figure, the analysis unit controlled, with its dose-response panel |
+| `build_supplement.py` | typesets the supplementary material to PDF |
+| `pdf_style.py` | the single definition of the print CSS both builds import, and the font guards |
+| `numeric_guard.py` | an exact numeric-token comparison of a manuscript against a git revision, used to prove a writing pass changed no number |
+
+Three of these are build and typesetting tools rather than analysis. They are
+shipped because the paper's provenance disclosure names them, and because
+`pdf_style.py` carries the record of a font failure worth not repeating. They
+expect a `manuscript/` directory, which this deposit does not carry, so they abort
+reporting the absent files by name rather than producing a wrong PDF.
 
 ## A caution worth repeating
 

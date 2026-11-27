@@ -63,6 +63,10 @@ doc = (f"<html><head><meta charset='utf-8'><style>{for_xhtml2pdf(CSS)}</style>"
        f"</head><body>{html_body}</body></html>")
 
 from xhtml2pdf import pisa
+from pdf_style import font_cwd
+
+# xhtml2pdf reads resources ONLY from the process working directory; see font_cwd().
+_os.chdir(font_cwd())
 with open(OUT, "wb") as fh:
     status = pisa.CreatePDF(doc, dest=fh, encoding="utf-8",
                             path=str(BASE) + _os.sep)
@@ -72,6 +76,11 @@ if status.err:
 
 print("wrote", OUT, OUT.stat().st_size, "bytes")
 print("superscript markers converted:", n_sup)
+
+# The character check below passes on a font-blocked build, because the fallback
+# keeps the codepoints and loses only the glyphs. Assert the embedding first.
+from pdf_style import assert_fonts_embedded
+assert_fonts_embedded(str(OUT))
 
 # The whole point of this script: prove the characters are on the page. A build
 # that cannot be verified is the state this card was already in.

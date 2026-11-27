@@ -15,6 +15,12 @@ B = _BASE
 ss=pd.read_csv(f"{B}/acs_recount/acs_samplesheet.tsv",sep="\t")
 pm=pd.read_csv(f"{B}/acs_recount/acs_participant_map.tsv",sep="\t")
 d=ss.merge(pm,on="run",how="inner")
+# `python -I` omits this script's own directory from sys.path, so the sibling
+# import below fails in isolated mode, which is how code from a downloaded
+# deposit ought to be run. Self-contained on purpose: some of these files
+# import the sibling before importing anything else.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
 import analysis_set
 d=analysis_set.apply(d,"participant_id",B)
 r=pd.read_csv(f"{B}/risk6_acs.tsv",sep="\t")

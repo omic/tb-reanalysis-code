@@ -5,7 +5,34 @@ It lives here because the supplement is typeset too, and a second copy of the
 for why the absorber rule exists; in short, xhtml2pdf discards the rule after
 @page and that rule would otherwise be `body`.
 """
+import os as _os
 import re
+
+def _find_root():
+    """The directory holding manuscript/fonts, found by walking up from here.
+
+    This file lives at code/analysis/pdf_style.py in the research card and at
+    analysis/pdf_style.py in the published deposit, so a fixed number of
+    dirname() calls is right in one tree and wrong in the other. Counting
+    levels is how a script ends up looking where its own deposit does not put
+    things, which is the defect this paper is about. Walk instead, and when
+    nothing is found return the card-layout guess so font_cwd() reports the
+    absent files by name rather than this function failing at import.
+    """
+    here = _os.path.dirname(_os.path.abspath(__file__))
+    d = here
+    for _ in range(5):
+        if _os.path.isdir(_os.path.join(d, "manuscript", "fonts")):
+            return d
+        parent = _os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    return _os.path.dirname(_os.path.dirname(here))
+
+
+_ROOT = _find_root()
+_FONTDIR = _os.path.join(_ROOT, "manuscript", "fonts")
 
 CSS = """
 /* Unicode coverage. The base-14 PDF fonts this build had been using (Helvetica,
@@ -13,10 +40,20 @@ CSS = """
    dropped from the page WITHOUT a warning: six deltas, four chi, three rho, two
    alpha, two nu, four superscript-two, two multiplication signs and one
    element-of, 24 in all. A reader saw "in-sample  AUC" and "Spearman  = +0.985".
-   DejaVu covers all of them. The files are VENDORED into manuscript/fonts/ rather
-   than referenced from the system, because xhtml2pdf resolves these URLs against
-   the path= argument below and because a vendored font makes the build
-   reproducible on a machine that has no DejaVu installed.
+   DejaVu covers all of them. The files are VENDORED into manuscript/fonts/ so the
+   build is reproducible on a machine that has no DejaVu installed.
+
+   THESE URLS STAY RELATIVE, AND THE BUILD CHDIRS. [FIXED 2026-11-27.]
+   This comment used to claim xhtml2pdf resolves them against the path= argument
+   both builds pass. It does not. xhtml2pdf confines a document to reading ONE
+   directory and takes it from the process working directory, so running the same
+   build from code/analysis instead of the card root dropped all three DejaVu
+   faces and set the page in unembedded base-14 Helvetica: 367,720 bytes against
+   426,091, status.err still 0, and a text layer that extracted correctly because
+   the fallback keeps the codepoints and loses only the glyphs. Absolutising these
+   URLs does NOT help; the policy refuses an absolute path too. See font_cwd(),
+   which every build must chdir to, and assert_fonts_embedded(), which reads the
+   written file back and refuses to ship a PDF that lost them.
 
    These @font-face rules go FIRST, before @page, because of the parser bug the
    absorber below deals with. */
@@ -71,6 +108,69 @@ ol, ul { margin: 0 0 2.6mm 0; padding-left: 6mm; }
 li { margin-bottom: 1.2mm; }
 strong { font-weight: 600; }
 """
+
+
+def _font_files():
+    """The vendored faces this card typesets with, as absolute paths."""
+    return [_os.path.join(_FONTDIR, n) for n in (
+        "DejaVuSerif.ttf", "DejaVuSerif-Bold.ttf", "DejaVuSerif-Italic.ttf",
+        "DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSansMono.ttf")]
+
+
+def font_cwd():
+    """The directory a build MUST run from. Returns it; chdir to the result.
+
+    [ESTABLISHED BY EXPERIMENT 2026-11-27, four url() spellings against this
+    xhtml2pdf.] It confines every resource a document may read to ONE directory
+    and takes that directory from the PROCESS WORKING DIRECTORY, not from the
+    path= argument both builds pass. From the wrong cwd, relative, absolute
+    drive path, file:/// and backslashed spellings were all refused with
+    "Blocked by the resource policy: ... is outside the directories this
+    document may read", after which the family is dropped silently.
+
+    Two reasons this went unnoticed. The refusal does not set status.err, which
+    stays 0, so `if status.err` passed. And the fallback keeps the codepoints
+    while losing only the glyphs, so text extraction and the supplement
+    character check both passed on a page a reader sees gaps in. Only the
+    embedded-font list of the written file shows it.
+    """
+    missing = [p for p in _font_files() if not _os.path.isfile(p)]
+    if missing:
+        raise SystemExit("ABORT: vendored font(s) absent, the build would fall "
+                         "back to unembedded base-14 faces: " + "; ".join(missing))
+    return _ROOT
+
+
+EXPECTED_EMBEDDED = ("DejaVuSerif", "DejaVuSerif-Bold", "DejaVuSerif-Italic")
+
+
+def assert_fonts_embedded(pdf_path, expected=EXPECTED_EMBEDDED):
+    """Refuse to ship a PDF whose text is set in unembedded base-14 faces.
+
+    Text extraction does NOT catch this: the codepoints survive the fallback and
+    only the glyphs are lost, so a character check reads as a pass on a page a
+    reader sees gaps in. The embedded font list is the thing to assert.
+    """
+    from pypdf import PdfReader
+    found = {}
+    for page in PdfReader(pdf_path).pages:
+        res = page.get("/Resources") or {}
+        for _k, ref in (res.get("/Font") or {}).items():
+            f = ref.get_object()
+            desc = f.get("/FontDescriptor")
+            desc = desc.get_object() if desc is not None else {}
+            emb = any(k in desc for k in ("/FontFile", "/FontFile2", "/FontFile3"))
+            found[str(f.get("/BaseFont")).lstrip("/")] = emb
+    absent = [e for e in expected
+              if not any(e in b and v for b, v in found.items())]
+    if absent:
+        raise SystemExit(
+            "ABORT: %s not embedded in %s. Faces present: %s. "
+            "This is the cwd-dependent @font-face failure; it is not a styling "
+            "choice and the PDF must not ship." % (", ".join(absent), pdf_path,
+                                                   ", ".join(sorted(found))))
+    print("fonts: %s embedded as subsets" % ", ".join(
+        b for b, v in sorted(found.items()) if v))
 
 
 def for_xhtml2pdf(css=CSS):

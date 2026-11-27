@@ -25,13 +25,19 @@ import statsmodels.api as sm
 from scipy import stats
 from sklearn.metrics import roc_auc_score
 
+# `python -I` omits this script's own directory from sys.path, so the sibling
+# import below fails in isolated mode, which is how code from a downloaded
+# deposit ought to be run. Self-contained on purpose: some of these files
+# import the sibling before importing anything else.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
 import analysis_set
 
 B = _os.environ.get("TB_DATA_DIR", _os.path.dirname(_os.path.abspath(__file__)))
 # resolved through analysis_set so there is one search path, not two
 MAP = analysis_set._find_map(B)
 if MAP is None:
-    raise SystemExit("ABORT: participant_map_zak144.tsv not found; see analysis/README.md")
+    raise SystemExit("ABORT: participant_map_zak144.tsv not found; see the README beside this script")
 
 TIL10_G = {"T": ["T.cells.CD4", "T.cells.CD8", "Tregs"], "B": ["B.cells"],
            "NK": ["NK.cells"], "Neu": ["Neutrophils"],

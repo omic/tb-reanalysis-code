@@ -1,4 +1,3 @@
-import os as _os
 """Add the item 6 block to figure_inputs.json, from the result JSONs only.
 
 Mirrors figure_inputs.py's contract: this script derives, the figure script
@@ -13,6 +12,7 @@ Usage:
 Defaults: --item6 $TB_CROSSCHECK_DIR/item6 (or the sibling crosscheck tree),
 --out $TB_DATA_DIR/figures/figure_inputs.json, updated in place.
 """
+import os as _os
 import glob
 import json
 import os

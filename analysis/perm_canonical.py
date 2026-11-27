@@ -1,9 +1,30 @@
-"""ONE canonical permutation run per quantity, all at 4000 permutations, so
-every number in the paper traces to a single stated run (reviewer item 1).
+"""Null rejection rates for the ACS permutation arms, at 4000 permutations.
+
+[CORRECTED 2026-11-27.] This docstring used to say "ONE canonical permutation run
+per quantity, so every number in the paper traces to a single stated run". That
+was false, and a false provenance claim in this paper of all papers is worse than
+the gap it was covering. What this script reports is NOT what the manuscript
+publishes for the controlled contrast:
+
+                     run-level statistic   clustered scaling   seed   gives
+  this script        likelihood ratio      scaled (cov_type)   31     39.5 / 6.7
+  the manuscript     Wald, HC0             UNSCALED            909    38.5 / 7.0
+
+Both reproduce exactly; they are different quantities. The published pair comes
+from unit_vs_statistic.py via figure_inputs_item6.py, which holds the statistic
+and the finite-sample scaling fixed across the two arms so that only the cluster
+definition differs. That is the controlled contrast, and it is the one to cite.
+
+What this script is still good for: an independent arm, on a different seed and a
+different run-level statistic, that reaches the same conclusion. Cite it as that.
+
+These are rejection rates under PERMUTED labels. They are not permutation
+p-values for the observed data; nothing here compares an observed statistic to a
+permuted distribution. For that, see permutation_pvalue.py.
 
 Six-term = surrogate comparator + 6 marker-based composition terms.
 Four-term = RISK6geo + 4 TIL10 terms.
-Reports run-level and clustered rejection rates with Monte Carlo CIs.
+Writes perm_canonical.json beside the data.
 """
 import numpy as np, pandas as pd, gzip
 from scipy import stats
@@ -16,6 +37,12 @@ NPERM=4000
 ss=pd.read_csv(f"{B}/acs_recount/acs_samplesheet.tsv",sep="\t")
 pm=pd.read_csv(f"{B}/acs_recount/acs_participant_map.tsv",sep="\t")
 d=ss.merge(pm,on="run",how="inner"); d["y"]=d.group.str.contains("case").astype(int)
+# `python -I` omits this script's own directory from sys.path, so the sibling
+# import below fails in isolated mode, which is how code from a downloaded
+# deposit ought to be run. Self-contained on purpose: some of these files
+# import the sibling before importing anything else.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
 import analysis_set
 d=analysis_set.apply(d,"participant_id",B)
 
@@ -84,9 +111,32 @@ def rates(score, CT, label):
             pc=stats.chi2.sf(W,len(idx))
         except Exception: continue
         n+=1; nr+=(pr<0.05); nc+=(pc<0.05)
+    out={}
     for nm,k in (("run-level",nr),("clustered",nc)):
         ph=k/n; h=1.96*np.sqrt(ph*(1-ph)/n)
         print(f"  [{label}] {nm:<10} {100*ph:5.1f}%  95% CI [{100*(ph-h):.1f},{100*(ph+h):.1f}]  (n={n})")
+        out[nm]=dict(rate=ph, lo=ph-h, hi=ph+h, rejections=int(k), draws_used=int(n))
+    return out
 
-rates("acs_z", CT6, "6-term surrogate")
-rates("score", CT4, "4-term RISK6geo")
+# Printing to stdout meant these rates lived only in a terminal, so the card's own
+# rule that numbers come only from result files could not be met for them. The JSON
+# below is that result file. It records the draws actually USED, which is not NPERM:
+# a draw whose permuted labels give fewer than 5 cases is skipped.
+RESULTS={"script":"perm_canonical.py","nperm_requested":NPERM,"seed":31,
+         "cohort":"acs","n_runs":int(len(d)),"n_participants":int(len(uq)),
+         "arms":{}}
+RESULTS["arms"]["6-term surrogate"]=rates("acs_z", CT6, "6-term surrogate")
+RESULTS["arms"]["4-term RISK6geo"]=rates("score", CT4, "4-term RISK6geo")
+
+import json as _json
+_out=f"{B}/perm_canonical.json"
+with open(_out,"w",encoding="utf-8") as _fh:
+    _json.dump(RESULTS,_fh,indent=1)
+print("")
+print(f"wrote {_out}")
+
+# These are NULL REJECTION RATES under permuted labels. They are NOT permutation
+# p-values for the observed data: nothing here compares an observed statistic to
+# the permuted ones. Do not cite this file for the paper's permutation p.
+print("NOTE: null rejection rates under permuted labels, not permutation p-values"
+      " for the observed data.")
