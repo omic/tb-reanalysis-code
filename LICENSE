@@ -24,8 +24,8 @@ SOFTWARE.
 
 EXCEPTION. One file in this repository is not covered by the MIT licence above:
 
-  tb-reanalysis/data/til10/TIL10_signature.txt
+  data/til10/TIL10_signature.txt
 
 It is the TIL10 signature matrix from quanTIseq (Finotello et al. 2019),
 redistributed under the GNU General Public License v3.0. See
-tb-reanalysis/data/README.md.
+data/README.md.
