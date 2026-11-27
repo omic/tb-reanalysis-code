@@ -5,8 +5,9 @@
  "p_definition": "(1 + #{W_b >= W_obs}) / (1 + B_used)",
  "seed": 20261127,
  "draws_requested": 10000,
- "selfcheck_only": true,
- "elapsed_seconds": 3.7,
+ "selfcheck_only": false,
+ "assembled_from": "every completed cell file in cells/",
+ "elapsed_seconds": 0.0,
  "cells": [
   {
    "cohort": "acs",
@@ -26,7 +27,34 @@
    "draws_requested": 10000,
    "seed": 20261127,
    "statistic": "unscaled participant-clustered Wald, W_clu_cr0, chi2(q)",
-   "schemes": {}
+   "schemes": {
+    "unstratified": {
+     "p_add_one": 0.047795220477952205,
+     "p_naive": 0.0477,
+     "mc_se": 0.0021333269176902108,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 477,
+     "seconds": 53.8,
+     "mc_ci95": [
+      0.043614,
+      0.051977
+     ]
+    },
+    "stratified": {
+     "p_add_one": 0.038196180381961806,
+     "p_naive": 0.0381,
+     "mc_se": 0.0019166959118804016,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 381,
+     "seconds": 48.3,
+     "mc_ci95": [
+      0.034439,
+      0.041953
+     ]
+    }
+   }
   },
   {
    "cohort": "gc6",
@@ -46,7 +74,34 @@
    "draws_requested": 10000,
    "seed": 20261127,
    "statistic": "unscaled participant-clustered Wald, W_clu_cr0, chi2(q)",
-   "schemes": {}
+   "schemes": {
+    "unstratified": {
+     "p_add_one": 0.068993100689931,
+     "p_naive": 0.0689,
+     "mc_se": 0.002534424051872931,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 689,
+     "seconds": 67.2,
+     "mc_ci95": [
+      0.064026,
+      0.073961
+     ]
+    },
+    "stratified": {
+     "p_add_one": 0.06129387061293871,
+     "p_naive": 0.0612,
+     "mc_se": 0.0023986857242711693,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 612,
+     "seconds": 105.7,
+     "mc_ci95": [
+      0.056592,
+      0.065995
+     ]
+    }
+   }
   },
   {
    "cohort": "gc6",
@@ -66,7 +121,34 @@
    "draws_requested": 10000,
    "seed": 20261127,
    "statistic": "unscaled participant-clustered Wald, W_clu_cr0, chi2(q)",
-   "schemes": {}
+   "schemes": {
+    "unstratified": {
+     "p_add_one": 0.033996600339966,
+     "p_naive": 0.0339,
+     "mc_se": 0.0018122039483813798,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 339,
+     "seconds": 113.7,
+     "mc_ci95": [
+      0.030445,
+      0.037549
+     ]
+    },
+    "stratified": {
+     "p_add_one": 0.033596640335966405,
+     "p_naive": 0.0335,
+     "mc_se": 0.0018018852930778396,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 335,
+     "seconds": 108.7,
+     "mc_ci95": [
+      0.030065,
+      0.037128
+     ]
+    }
+   }
   },
   {
    "cohort": "acs",
@@ -86,7 +168,34 @@
    "draws_requested": 10000,
    "seed": 20261127,
    "statistic": "unscaled participant-clustered Wald, W_clu_cr0, chi2(q)",
-   "schemes": {}
+   "schemes": {
+    "unstratified": {
+     "p_add_one": 0.126987301269873,
+     "p_naive": 0.1269,
+     "mc_se": 0.0033295874607234383,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 1269,
+     "seconds": 30.9,
+     "mc_ci95": [
+      0.120461,
+      0.133513
+     ]
+    },
+    "stratified": {
+     "p_add_one": 0.0993900609939006,
+     "p_naive": 0.0993,
+     "mc_se": 0.002991850209645017,
+     "draws_used": 10000,
+     "draws_skipped": 0,
+     "n_at_least_observed": 993,
+     "seconds": 33.8,
+     "mc_ci95": [
+      0.093526,
+      0.105254
+     ]
+    }
+   }
   }
  ]
 }

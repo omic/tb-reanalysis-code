@@ -1,0 +1,226 @@
+{
+  "reps": 1500,
+  "cluster_sizes": "resampled from the ACS distribution",
+  "mean_cluster_size": 2.472,
+  "prevalence": 0.2676056338028169,
+  "within_cluster_rho": 0.5,
+  "signature_beta": 1.15,
+  "cells": [
+    {
+      "clusters": 50,
+      "terms": 4,
+      "mean_n": 123.7,
+      "signature_auc": 0.793,
+      "CR0": 14.33,
+      "CR0_ci": [
+        12.56,
+        16.11
+      ],
+      "CR0_n": 1500,
+      "CR2": 7.4,
+      "CR2_ci": [
+        6.08,
+        8.72
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 50,
+      "terms": 6,
+      "mean_n": 123.7,
+      "signature_auc": 0.793,
+      "CR0": 20.2,
+      "CR0_ci": [
+        18.17,
+        22.23
+      ],
+      "CR0_n": 1500,
+      "CR2": 10.73,
+      "CR2_ci": [
+        9.17,
+        12.3
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 100,
+      "terms": 4,
+      "mean_n": 246.9,
+      "signature_auc": 0.793,
+      "CR0": 9.73,
+      "CR0_ci": [
+        8.23,
+        11.23
+      ],
+      "CR0_n": 1500,
+      "CR2": 7.8,
+      "CR2_ci": [
+        6.44,
+        9.16
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 100,
+      "terms": 6,
+      "mean_n": 246.9,
+      "signature_auc": 0.792,
+      "CR0": 11.93,
+      "CR0_ci": [
+        10.29,
+        13.57
+      ],
+      "CR0_n": 1500,
+      "CR2": 7.2,
+      "CR2_ci": [
+        5.89,
+        8.51
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 142,
+      "terms": 4,
+      "mean_n": 350.8,
+      "signature_auc": 0.792,
+      "CR0": 7.0,
+      "CR0_ci": [
+        5.71,
+        8.29
+      ],
+      "CR0_n": 1500,
+      "CR2": 5.6,
+      "CR2_ci": [
+        4.44,
+        6.76
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 142,
+      "terms": 6,
+      "mean_n": 350.5,
+      "signature_auc": 0.793,
+      "CR0": 10.47,
+      "CR0_ci": [
+        8.92,
+        12.02
+      ],
+      "CR0_n": 1500,
+      "CR2": 8.4,
+      "CR2_ci": [
+        7.0,
+        9.8
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 250,
+      "terms": 4,
+      "mean_n": 618.4,
+      "signature_auc": 0.793,
+      "CR0": 7.13,
+      "CR0_ci": [
+        5.83,
+        8.44
+      ],
+      "CR0_n": 1500,
+      "CR2": 6.13,
+      "CR2_ci": [
+        4.92,
+        7.35
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 250,
+      "terms": 6,
+      "mean_n": 617.8,
+      "signature_auc": 0.791,
+      "CR0": 8.53,
+      "CR0_ci": [
+        7.12,
+        9.95
+      ],
+      "CR0_n": 1500,
+      "CR2": 6.73,
+      "CR2_ci": [
+        5.47,
+        8.0
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 329,
+      "terms": 4,
+      "mean_n": 814.2,
+      "signature_auc": 0.793,
+      "CR0": 5.07,
+      "CR0_ci": [
+        3.96,
+        6.18
+      ],
+      "CR0_n": 1500,
+      "CR2": 4.47,
+      "CR2_ci": [
+        3.42,
+        5.51
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 329,
+      "terms": 6,
+      "mean_n": 812.9,
+      "signature_auc": 0.791,
+      "CR0": 7.2,
+      "CR0_ci": [
+        5.89,
+        8.51
+      ],
+      "CR0_n": 1500,
+      "CR2": 6.33,
+      "CR2_ci": [
+        5.1,
+        7.57
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 500,
+      "terms": 4,
+      "mean_n": 1235.1,
+      "signature_auc": 0.791,
+      "CR0": 6.07,
+      "CR0_ci": [
+        4.86,
+        7.27
+      ],
+      "CR0_n": 1500,
+      "CR2": 5.4,
+      "CR2_ci": [
+        4.26,
+        6.54
+      ],
+      "CR2_n": 1500
+    },
+    {
+      "clusters": 500,
+      "terms": 6,
+      "mean_n": 1235.5,
+      "signature_auc": 0.792,
+      "CR0": 6.67,
+      "CR0_ci": [
+        5.4,
+        7.93
+      ],
+      "CR0_n": 1500,
+      "CR2": 5.93,
+      "CR2_ci": [
+        4.74,
+        7.13
+      ],
+      "CR2_n": 1500
+    }
+  ]
+}

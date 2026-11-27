@@ -29,6 +29,13 @@ import statsmodels.api as sm
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.argv = [a for a in sys.argv]
+# `python -I` omits this script's own directory from sys.path, so the sibling
+# import below fails in isolated mode, which is how code from a downloaded
+# deposit ought to be run. Self-contained on purpose: some of these files
+# import the sibling before importing anything else.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
+
 import unit_vs_statistic as U   # reuses build(), the model matrix and the tested block
 
 NDRAWS = 500

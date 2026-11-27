@@ -1,0 +1,16 @@
+{
+ "cohort": "acs",
+ "ref": "TIL10",
+ "spec": "risk6",
+ "ndraws": 500,
+ "kept": 500,
+ "median_p": 0.2432430761742719,
+ "p2_5": 0.014327336161094145,
+ "p97_5": 0.7967830566503452,
+ "frac_sig": 0.106,
+ "n_per_draw": 142,
+ "q": 4,
+ "draw_seed": 2026,
+ "statistic": "Wald, singleton clusters, chi2(q)",
+ "script": "one_sample_per_participant.py"
+}

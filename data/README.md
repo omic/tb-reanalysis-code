@@ -36,3 +36,59 @@ internal conflict check cannot detect the error.
 
 SHA-256: f01b69abd1ac24e86fe1df0ceb56f459dc4c2f60f9d4ae26a1f277ed9bcf688b
 Bytes: 32174
+
+## appendix_labels.tsv
+
+Each of the 144 mapped ACS participants, with progressor status **as the original
+study's Supplementary Appendix 2 states it**, which is not always what the deposit
+says. Written by `analysis/appendix_labels.py`, which derives it two independent
+ways, from the SupTab1 progressor roster and from whether SupTab6 carries a
+numeric `PP time to diagnosis`, and aborts unless they agree. They agree on all
+144, giving 40 progressors.
+
+It exists because GEO and the appendix disagree about four participants, in two
+classes that need different handling. Two carry both labels within GEO and are
+excluded; two are labelled control by GEO and progressor by the appendix, and are
+retained with GEO's label because the deposit is the paper's subject. The second
+class is invisible to a check that compares GEO against itself, which is what
+`analysis_set.py` used to do. See `analysis_set.label_conflicts()`.
+
+Redistributed on the same basis as `participant_map_zak144.tsv`: it reproduces
+information published with the original study, and it carries no quantity not
+already in that file's `group` column.
+
+SHA-256: 30a3bc9904e1ba99f3ee2c2a5dce4313076f00083dab8a1f18227688206d4e69
+Bytes: 2625
+
+## permutation_pvalue.json, and cells/
+
+The permutation p-values the supplement reports as primary, all four cells, both
+schemes, each with its Monte Carlo 95% interval. `cells/` holds the per-cell files
+the aggregate is assembled from; the aggregate is a function of those files and of
+nothing else, and `analysis/permutation_pvalue.py` refuses to write it if any cell
+is missing or carries no schemes.
+
+That refusal is there because the v1.0.0 and v1.0.1 deposits shipped this file
+containing the three **withdrawn** values and none of the published ones. A
+`--selfcheck` run, which computes no p-values at all, used to write this same path
+with empty `schemes` blocks. `--selfcheck` now writes
+`permutation_pvalue_selfcheck.json` instead.
+
+## controlled_contrast/
+
+The result files behind Supplementary S4a and S4b and the observed p-values in
+Results 2, produced by `analysis/unit_vs_statistic.py`. One JSON per
+cohort-by-reference cell at 2000 and 4000 permutations, `ladder/` for the
+capped-repetition rows, and `onesample_acs_TIL10.json` for Supplementary S5.
+
+Each file carries all six arms with rate, Monte Carlo interval and observed
+p-value, so the main text's 0.0006, 0.0013 and 37.1% can be checked rather than
+taken on trust. Note `acs_surr6_4000_seed31.json`: the surrogate row of S4a was
+run at seed 31 while the other four rows were run at seed 909.
+
+## cr2_simulation.json and cr2_simulation_clubsandwich.tsv
+
+The two CR2 simulations. The JSON is our own implementation's grid; the TSV is the
+established implementation (`clubSandwich` 0.7.0, R 4.6.2) over the same twelve
+cells at 1500 replicates each, which is the source of Supplementary Table S3c and
+of its 4.02% pooled figure. Its `cr2_htz` column is the S3c column.

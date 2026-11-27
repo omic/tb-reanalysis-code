@@ -5,6 +5,8 @@ scipy
 scikit-learn
 statsmodels
 matplotlib
+openpyxl
+python-calamine
 h5py
 fsspec
 aiohttp

@@ -206,7 +206,7 @@ run is kept only because its non-monotonic output is what prompted the larger on
 
 **Everything else in this directory, so that the mapping is complete.**
 [ADDED 2026-11-27.] The tables above, with their `gt_*.py`, `audit/*.py` and
-`til10_gc6*.py` families, account for 50 of the 71 scripts here. The 21 below were
+`til10_gc6*.py` families, account for 50 of the 73 scripts here. The 23 below were
 undocumented, which made this README's own promise false for them, including
 `unit_vs_statistic.py`, which produces the main text's headline contrast, and
 `one_sample_per_participant.py`, which produces Supplementary S5. Each entry is
@@ -235,6 +235,8 @@ taken from the script's own docstring and the result it feeds.
 | `build_supplement.py` | typesets the supplementary material to PDF |
 | `pdf_style.py` | the single definition of the print CSS both builds import, and the font guards |
 | `numeric_guard.py` | an exact numeric-token comparison of a manuscript against a git revision, used to prove a writing pass changed no number |
+| `appendix_labels.py` | `data/appendix_labels.tsv`: each ACS participant's progressor status as Supplementary Appendix 2 states it, derived two independent ways and asserted to agree |
+| `check_deposit.py` | nothing; it is a gate. Checks that every script importing a sibling works under `python -I`, and that every copy of the ACS outcome label agrees. Exits non-zero on failure |
 
 Three of these are build and typesetting tools rather than analysis. They are
 shipped because the paper's provenance disclosure names them, and because

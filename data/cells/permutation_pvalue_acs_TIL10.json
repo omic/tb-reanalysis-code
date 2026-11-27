@@ -1,0 +1,39 @@
+{
+ "cohort": "acs",
+ "ref": "TIL10",
+ "q": 4,
+ "n_runs": 351,
+ "n_clusters": 142,
+ "cases": 108,
+ "observed_W": 10.594956720638853,
+ "analytic_p_same_arm": 0.03151382100502414,
+ "stored_observed_p": 0.031513821005034554,
+ "published_permutation_p": 0.042,
+ "stratum_source": "zak_bin, Demographic Bin from Zak Supplementary Appendix 2",
+ "n_strata": 32,
+ "strata_with_both_labels": 22,
+ "log10_relabelings": 21.96,
+ "draws_requested": 10000,
+ "seed": 20261127,
+ "statistic": "unscaled participant-clustered Wald, W_clu_cr0, chi2(q)",
+ "schemes": {
+  "unstratified": {
+   "p_add_one": 0.047795220477952205,
+   "p_naive": 0.0477,
+   "mc_se": 0.0021333269176902108,
+   "draws_used": 10000,
+   "draws_skipped": 0,
+   "n_at_least_observed": 477,
+   "seconds": 53.8
+  },
+  "stratified": {
+   "p_add_one": 0.038196180381961806,
+   "p_naive": 0.0381,
+   "mc_se": 0.0019166959118804016,
+   "draws_used": 10000,
+   "draws_skipped": 0,
+   "n_at_least_observed": 381,
+   "seconds": 48.3
+  }
+ }
+}

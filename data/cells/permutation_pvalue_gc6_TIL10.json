@@ -1,0 +1,39 @@
+{
+ "cohort": "gc6",
+ "ref": "TIL10",
+ "q": 4,
+ "n_runs": 422,
+ "n_clusters": 329,
+ "cases": 99,
+ "observed_W": 9.219154938850687,
+ "analytic_p_same_arm": 0.055849088722347964,
+ "stored_observed_p": 0.05584908872232049,
+ "published_permutation_p": 0.088,
+ "stratum_source": "site, a PROXY for the undistributed matched set",
+ "n_strata": 3,
+ "strata_with_both_labels": 3,
+ "log10_relabelings": 72.27,
+ "draws_requested": 10000,
+ "seed": 20261127,
+ "statistic": "unscaled participant-clustered Wald, W_clu_cr0, chi2(q)",
+ "schemes": {
+  "unstratified": {
+   "p_add_one": 0.068993100689931,
+   "p_naive": 0.0689,
+   "mc_se": 0.002534424051872931,
+   "draws_used": 10000,
+   "draws_skipped": 0,
+   "n_at_least_observed": 689,
+   "seconds": 67.2
+  },
+  "stratified": {
+   "p_add_one": 0.06129387061293871,
+   "p_naive": 0.0612,
+   "mc_se": 0.0023986857242711693,
+   "draws_used": 10000,
+   "draws_skipped": 0,
+   "n_at_least_observed": 612,
+   "seconds": 105.7
+  }
+ }
+}

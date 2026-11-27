@@ -13,6 +13,13 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
 import statsmodels.api as sm
 
+# `python -I` omits this script's own directory from sys.path, so the sibling
+# import below fails in isolated mode, which is how code from a downloaded
+# deposit ought to be run. Self-contained on purpose: some of these files
+# import the sibling before importing anything else.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
+
 import os as _os
 B=_os.environ.get("TB_DATA_DIR", _os.path.dirname(_os.path.abspath(__file__)))
 

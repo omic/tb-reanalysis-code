@@ -14,6 +14,12 @@ import os as _os
 _BASE = _os.environ.get("TB_DATA_DIR", _os.path.dirname(_os.path.abspath(__file__)))
 import sys, os, json
 sys.path.insert(0, _BASE)
+# The line above puts TB_DATA_DIR on sys.path, which finds a sibling module
+# only because a copy of it happens to sit in the data tree. A fresh deposit
+# checkout has data there and code here, so insert this script's own
+# directory too, and after the line above so that it is searched first.
+import os.path as _pathfix_p, sys as _pathfix_s
+_pathfix_s.path.insert(0, _pathfix_p.dirname(_pathfix_p.abspath(__file__)))
 import numpy as np
 import matplotlib.pyplot as plt
 from figspec import style, save, PALETTE

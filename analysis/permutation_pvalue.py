@@ -67,10 +67,22 @@ the clubSandwich and simulation reruns paid for twice: a long job that keeps its
 state only in memory restarts from zero.
 
     cells/permutation_pvalue_<cohort>_<ref>.json   one per cell, written on completion
-    permutation_pvalue.json                        the combined summary, written at the end
+    permutation_pvalue.json                        the combined summary, assembled from
+                                                   the cell files, never from one run
+    permutation_pvalue_selfcheck.json              where --selfcheck writes, which is
+                                                   NOT the path above
+
+THE AGGREGATE IS ASSEMBLED FROM DISK, AND REFUSES TO BE INCOMPLETE. It is built
+from every cell file, so a `--cell` run cannot narrow it and a `--selfcheck` run
+cannot empty it, and the write is refused outright if any cell is missing or
+carries no schemes. This is not hypothetical: `--selfcheck` used to write this
+same path with `schemes: {}` for every cell, so the deposited file carried the
+three withdrawn values and none of the published ones, while the real results sat
+in cells/ where nothing cited them. A mode that computes no p-values should not be
+able to address the file that holds them.
 
 Usage:
-    python -I permutation_pvalue.py                 # all three cells, both schemes
+    python -I permutation_pvalue.py                 # all four cells, both schemes
     python -I permutation_pvalue.py --selfcheck     # estimator check only, seconds
     python -I permutation_pvalue.py --cell acs:TIL10 --draws 500
     python -I permutation_pvalue.py --force         # ignore completed cells, redo all
@@ -374,6 +386,49 @@ def load_cell(cohort, ref, draws):
     return c
 
 
+def with_mc_ci(c):
+    """A copy of a cell with each scheme's Monte Carlo 95% interval written out.
+
+    The interval is what decides whether a p-value separates from 0.05, so the
+    file that is cited as the source of these p-values has to carry it rather
+    than leave a reader to recompute it from `mc_se`. Derived, not re-measured.
+    """
+    c = json.loads(json.dumps(c))
+    for s in c.get("schemes", {}).values():
+        if "p_add_one" in s and "mc_se" in s:
+            s["mc_ci95"] = [round(s["p_add_one"] - 1.96 * s["mc_se"], 6),
+                            round(s["p_add_one"] + 1.96 * s["mc_se"], 6)]
+    return c
+
+
+def assemble(draws):
+    """The aggregate, built from every cell ON DISK rather than from this run.
+
+    Three ways the old code could empty or narrow the aggregate, all of which
+    actually happened or could have:
+
+      --selfcheck computed no p-values, returned cells with `schemes: {}`, and
+          wrote them to the aggregate's own path. The deposited file carried the
+          three WITHDRAWN values and none of the published ones.
+      --cell X    would write an aggregate containing only X, dropping the other
+          three cells from the file that the supplement cites.
+      a crash     between two cells left whatever had been collected so far.
+
+    Building from disk makes the aggregate a function of the completed cells and
+    nothing else, so no mode can shrink it. `load_cell` additionally refuses a
+    cell computed at a different seed, draw count or statistic, so the aggregate
+    cannot mix runs.
+    """
+    out, missing = [], []
+    for cohort, ref, _published in CELLS:
+        c = load_cell(cohort, ref, draws)
+        if c is None:
+            missing.append("%s/%s" % (cohort, ref))
+        else:
+            out.append(with_mc_ci(c))
+    return out, missing
+
+
 def save_cell(c):
     _os.makedirs(f"{B}/cells", exist_ok=True)
     with open(cell_path(c["cohort"], c["ref"]), "w", encoding="utf-8") as fh:
@@ -422,18 +477,48 @@ def main():
         results.append(run_cell(cohort, ref, published, a.draws, a.selfcheck))
         print()
 
+    # A selfcheck computes no permutation p-values, so it must not be able to
+    # address the file that holds them. It used to write the same path, and a
+    # seconds-long selfcheck replaced a completed run's results with empty
+    # `schemes` blocks; the deposited file then carried only the withdrawn values.
+    # Separate filename, and the refusal below.
+    if a.selfcheck:
+        out = f"{B}/permutation_pvalue_selfcheck.json"
+        cells_out = results
+        print("\nSELFCHECK: writing the estimator check only, to a separate file. "
+              "The aggregate at permutation_pvalue.json is not touched.")
+    else:
+        out = f"{B}/permutation_pvalue.json"
+        cells_out, missing = assemble(a.draws)
+        if missing:
+            sys.exit(
+                "ABORT: refusing to write %s.\n"
+                "  These cells have no completed result file at seed %d and %d "
+                "draws: %s.\n"
+                "  Writing anyway would publish an aggregate that is missing the "
+                "p-values the supplement cites it for, which is the defect this "
+                "refusal exists to prevent. Run without --cell to complete them."
+                % (out, SEED, a.draws, ", ".join(missing)))
+        empty = ["%s/%s" % (c["cohort"], c["ref"]) for c in cells_out
+                 if set(c.get("schemes", {})) != {"unstratified", "stratified"}]
+        if empty:
+            sys.exit("ABORT: refusing to write %s. These cells carry no "
+                     "permutation p-values: %s." % (out, ", ".join(empty)))
+
     payload = {"script": "permutation_pvalue.py",
                "what": "permutation p-values for the observed statistic, NOT rejection rates",
                "statistic": "unscaled participant-clustered Wald, W_clu_cr0, chi2(q)",
                "p_definition": "(1 + #{W_b >= W_obs}) / (1 + B_used)",
                "seed": SEED, "draws_requested": int(a.draws),
                "selfcheck_only": bool(a.selfcheck),
+               "assembled_from": ("this run only (selfcheck)" if a.selfcheck
+                                  else "every completed cell file in cells/"),
                "elapsed_seconds": round(time.time() - t0, 1),
-               "cells": results}
-    out = f"{B}/permutation_pvalue.json"
+               "cells": cells_out}
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=1)
     print("wrote %s" % out)
+    results = cells_out
 
     print("\n%-14s %-7s %-12s %-12s %-10s" %
           ("cell", "q", "unstratified", "stratified", "published"))
