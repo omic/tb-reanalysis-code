@@ -22,6 +22,23 @@ import sys
 
 import numpy as np
 
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def pct1(rate):
+    """A rate as a percentage to one decimal, breaking every tie upward.
+
+    A Monte Carlo rate is an exact rational k/nperm, so at one decimal it can sit
+    exactly on a tie: 690/4000 is 17.25% precisely. Formatting with `.1f` breaks a
+    tie to even, but only when the value is exactly representable in binary, and
+    17.25 is while 4.85 and 38.45 are not. Those two are stored a hair above their
+    tie and so rounded up, which left this figure reporting 17.2% beside a
+    manuscript that says 17.3% and agreeing on the other two. Going through
+    Decimal(str(...)) recovers the decimal value and settles all three the same way.
+    """
+    pct = Decimal(str(rate)) * 100
+    return pct.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
 _BASE = os.environ.get("TB_DATA_DIR", os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _BASE)
 # The line above puts TB_DATA_DIR on sys.path, which finds a sibling module
@@ -69,9 +86,9 @@ for k, yy in zip(keys, ys):
                     xerr=[[100 * (a["rate"] - a["lo"])], [100 * (a["hi"] - a["rate"])]],
                     fmt="o", ms=5.2, color=col, ecolor=col, elinewidth=1.0,
                     capsize=2.0, zorder=3)
-    ax.text(100 * r["rate"] + 1.6, yy, f"{100 * r['rate']:.1f}%", va="center",
+    ax.text(100 * r["rate"] + 1.6, yy, f"{pct1(r['rate'])}%", va="center",
             fontsize=7.6, color=RUNC)
-    ax.text(100 * p["rate"] - 1.6, yy, f"{100 * p['rate']:.1f}%", va="center",
+    ax.text(100 * p["rate"] - 1.6, yy, f"{pct1(p['rate'])}%", va="center",
             ha="right", fontsize=7.6, color=CLUC)
 ax.axvline(100 * NOM, color=GREY, ls="--", lw=1.1, zorder=1)
 ax.text(100 * NOM + 0.6, ys[0] + 0.46, f"{100 * NOM:g}% nominal", color=GREY,
@@ -123,11 +140,11 @@ ax.legend(fontsize=7.2, frameon=False, loc="upper left", handletextpad=0.4)
 fig.tight_layout()
 
 cells_desc = "; ".join(
-    f"{F['cells'][k]['label']} {100 * F['cells'][k]['run_level']['rate']:.1f}% against "
-    f"{100 * F['cells'][k]['participant_level']['rate']:.1f}%" for k in keys)
+    f"{F['cells'][k]['label']} {pct1(F['cells'][k]['run_level']['rate'])}% against "
+    f"{pct1(F['cells'][k]['participant_level']['rate'])}%" for k in keys)
 lad = [r for r in F["ladder"] if r["cohort"] == "ACS"]
 lad_desc = ", ".join(f"{r['runs_per_cluster']:.2f} runs per participant "
-                     f"{100 * r['run_level']['rate']:.1f}%" for r in lad)
+                     f"{pct1(r['run_level']['rate'])}%" for r in lad)
 nperms = sorted({r["nperm"] for r in F["ladder"]} |
                 {F["cells"][k]["nperm"] for k in keys})
 

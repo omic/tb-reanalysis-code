@@ -18,13 +18,58 @@ set can.
 ## The analysis set
 
 `analysis_set.py` holds one rule, used by every script that fits a model. The mapping
-resolves 355 runs to **144 participants**. Two of them, `07_0407` and `09_0529`, carry
-both a case and a control label between GEO and the supplement, and the manuscript
-excludes them, so the primary analysis set is **142 participants and 351 samples**.
+resolves 355 runs to **144 participants**. Four of them carry an outcome label that
+something contradicts, and the four fall into two classes with different mechanisms and
+different handling:
+
+- `07_0407` and `09_0529` carry both a case and a control label **within GEO**, across
+  their own samples, two samples each. No label can be chosen without preferring one of
+  the deposit's own statements over the other, so both are **excluded**. That exclusion
+  is what makes the primary analysis set **142 participants and 351 samples**.
+- `07_0561` and `09_0569` are labelled control by GEO, consistently, and listed as
+  progressors by the original study's Supplementary Appendix 2, one sample each. They
+  are **retained with GEO's label**, because the deposit is this paper's subject. They
+  are reported rather than silently kept.
+
+[CORRECTED 2026-11-29.] This section used to say the excluded pair conflicts "between
+GEO and the supplement". That is the mechanism of the *retained* pair, not the excluded
+one, and the pair it named is the one whose disagreement is internal to GEO. The error
+is the same one the manuscript carried in three places until 2026-11-28: a check that
+compares GEO against itself cannot see the second class, so the second class went
+unmentioned and its mechanism was attached to the first.
 
 Counts that describe the mapping are reported over 144. Counts that describe a fitted
-model are reported over 142. Set `TB_ANALYSIS_SET=144` to keep the two, which is useful
-only for showing what the exclusion changes.
+model are reported over 142. Set `TB_ANALYSIS_SET=144` to keep the excluded pair, which
+is useful only for showing what the exclusion changes.
+
+### The three label treatments
+
+`TB_LABEL_TREATMENT` selects how the four are handled, so that the supplement's
+sensitivity table is produced by this code rather than asserted:
+
+| Value | Handling | Set |
+|---|---|---|
+| `geo` (default) | exclude the GEO-internal pair, retain the other two with GEO's label | 142 participants, 351 samples, 108 case samples, 38 progressors |
+| `exclude_all` | exclude all four | 140 participants, 349 samples, 108 case samples, 38 progressors |
+| `appendix` | exclude the GEO-internal pair, take the appendix's label for the other two, which flips both to progressor | 142 participants, 351 samples, 110 case samples, 40 progressors |
+
+`appendix` is the only treatment that changes an outcome. Every way it can fail to apply
+aborts, because a result file named after a treatment that silently did not happen is
+the defect this paper is about; `analysis_set.applied()` reports what was executed, and
+`unit_vs_statistic.py` writes that record into each result file. It is refused together
+with `TB_ANALYSIS_SET=144`, a combination nobody has specified.
+
+Produce the nine result files and the table with:
+
+```bash
+for T in geo exclude_all appendix; do
+  for C in "TIL10:" "LM22:" "Marker:--spec surrogate6"; do
+    REF=${C%%:*}; EXTRA=${C#*:}; TAG=$REF; [ -n "$EXTRA" ] && TAG=surr6
+    TB_LABEL_TREATMENT=$T python -I unit_vs_statistic.py acs $REF 4000 $EXTRA       --json $TB_DATA_DIR/label_sensitivity/acs_${TAG}_4000_${T}.json
+  done
+done
+python -I label_sensitivity.py
+```
 
 This rule used to live nowhere. Whether a script ran at 142 or at 144 depended on which
 derived table it happened to load, and on 2026-11-19 section 2 of the manuscript was
@@ -206,7 +251,7 @@ run is kept only because its non-monotonic output is what prompted the larger on
 
 **Everything else in this directory, so that the mapping is complete.**
 [ADDED 2026-11-27.] The tables above, with their `gt_*.py`, `audit/*.py` and
-`til10_gc6*.py` families, account for 50 of the 73 scripts here. The 23 below were
+`til10_gc6*.py` families, account for 50 of the 74 scripts here. The 24 below were
 undocumented, which made this README's own promise false for them, including
 `unit_vs_statistic.py`, which produces the main text's headline contrast, and
 `one_sample_per_participant.py`, which produces Supplementary S5. Each entry is
@@ -237,6 +282,7 @@ taken from the script's own docstring and the result it feeds.
 | `numeric_guard.py` | an exact numeric-token comparison of a manuscript against a git revision, used to prove a writing pass changed no number |
 | `appendix_labels.py` | `data/appendix_labels.tsv`: each ACS participant's progressor status as Supplementary Appendix 2 states it, derived two independent ways and asserted to agree |
 | `check_deposit.py` | nothing; it is a gate. Checks that every script importing a sibling works under `python -I`, and that every copy of the ACS outcome label agrees. Exits non-zero on failure |
+| `label_sensitivity.py` | `data/label_sensitivity/label_sensitivity.{tsv,json}`: the three ACS cells under the three label treatments, tabulated from the nine `unit_vs_statistic.py` result files. Does no analysis; refuses to write a table if any cell is missing, records a treatment other than the one its filename claims, or differs from the others in seed, draw count or specification |
 
 Three of these are build and typesetting tools rather than analysis. They are
 shipped because the paper's provenance disclosure names them, and because

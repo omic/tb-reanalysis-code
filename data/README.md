@@ -82,9 +82,39 @@ cohort-by-reference cell at 2000 and 4000 permutations, `ladder/` for the
 capped-repetition rows, and `onesample_acs_TIL10.json` for Supplementary S5.
 
 Each file carries all six arms with rate, Monte Carlo interval and observed
-p-value, so the main text's 0.0006, 0.0013 and 37.1% can be checked rather than
+p-value, so the main text's 0.0006, 0.0011 and 38.5% can be checked rather than
 taken on trust. Note `acs_surr6_4000_seed31.json`: the surrogate row of S4a was
 run at seed 31 while the other four rows were run at seed 909.
+
+[CORRECTED 2026-11-29.] This paragraph used to name 0.0013 and 37.1%, which are
+the `W_run_iid` arm. The manuscript reported that arm's p-value beside an HC0
+rate decomposition until 2026-11-28, when it was unified on `W_run_hc0`
+throughout; `W_run_iid` now appears nowhere in either document, so citing it here
+as "the main text's" pointed a reader at a number the main text no longer has.
+The arm is still in every result file, which is where it belongs.
+
+## label_sensitivity/
+
+The result files behind Supplementary S4c, produced by
+`analysis/unit_vs_statistic.py` under `TB_LABEL_TREATMENT` and tabulated by
+`analysis/label_sensitivity.py`. Nine JSONs: the three ACS cells
+(`TIL10`, `LM22`, `surr6`) under the three treatments of the four conflicted
+participants (`geo`, `exclude_all`, `appendix`), all at seed 909 and 4000
+permutations so that the treatment is the only difference between them, plus
+`label_sensitivity.tsv` and `label_sensitivity.json` holding the table itself.
+
+Each result file records the treatment that was EXECUTED, not the one requested,
+in its `label_treatment` block: the participants excluded, the participants
+relabelled with their before and after values, and the resulting participant,
+sample and case counts. `label_sensitivity.py` refuses to write the table if any
+cell is missing, if a cell's recorded treatment disagrees with its filename, or
+if the nine runs differ in anything but the treatment.
+
+The three `*_geo.json` files are the primary analysis set and reproduce
+`controlled_contrast/acs_TIL10_4000.json` and `acs_LM22_4000.json` exactly on all
+six arms. `acs_surr6_4000_geo.json` has no counterpart there, because the only
+4000-draw surrogate run in `controlled_contrast/` is the seed-31 one; it is the
+seed-909 surrogate cell, and the first result file to record it.
 
 ## cr2_simulation.json and cr2_simulation_clubsandwich.tsv
 

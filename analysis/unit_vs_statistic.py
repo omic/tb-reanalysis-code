@@ -37,6 +37,11 @@ the same estimator and the same seed as cr2_refs.py.
 Usage:
     python -I unit_vs_statistic.py <cohort:acs|gc6> <ref:TIL10|LM22|Marker> [nperm] [--json PATH]
 
+`TB_LABEL_TREATMENT` (geo | exclude_all | appendix) selects how the four
+conflicted ACS participants are handled; see analysis_set.py. The executed
+treatment is written into the result file, so the label-sensitivity table is
+built from the files rather than from the commands that produced them.
+
 The permutation scheme, the 909 seed, the 2000 default and the whole of build()
 are taken from cr2_refs.py unchanged so that a cell produced here is comparable
 with the cell it produced.
@@ -251,8 +256,25 @@ blocks = [np.where(g == p)[0] for p in uq]
 
 ARMS = ["LRT_run", "W_run_iid", "W_run_hc0", "W_clu_cr0", "W_clu_cr0s", "W_clu_cr2"]
 
+# The treatment is reported from what analysis_set.apply() DID, not from the
+# environment variable that asked for it, so a result file cannot be named after
+# a treatment that failed to apply. GC6-74 has no analysis set, so apply() is
+# never called on that arm and the record is absent by construction rather than
+# by omission; the payload says which.
+if COHORT == "acs":
+    SET_RECORD = analysis_set.applied(B)
+    SET_NOTE = None
+else:
+    SET_RECORD = None
+    SET_NOTE = ("not applicable: the label conflicts are ACS participants and "
+                "analysis_set.apply() is not called on the GC6-74 arm")
+
 print(f"cohort={COHORT} ref={REF} spec={SPEC}: n={n} runs, clusters G={G_}, params K={K}, "
       f"tested q={q}, cases={int(y.sum())}")
+if SET_RECORD:
+    print(f"label treatment={SET_RECORD['treatment']} "
+          f"excluded={SET_RECORD['excluded']} "
+          f"relabelled={[f['participant'] for f in SET_RECORD['relabelled']]}")
 print(f"seed={SEED} nperm={NPERM}")
 
 
@@ -362,6 +384,7 @@ if OUT:
                "n_runs": int(n), "n_clusters": int(G_), "q": int(q), "K": int(K),
                "cases": int(y.sum()), "cap": CAP, "cap_seed": CAP_SEED,
                "runs_per_cluster": round(float(n) / float(G_), 4), "arms": res,
+               "label_treatment": SET_RECORD, "label_treatment_note": SET_NOTE,
                "script": "unit_vs_statistic.py"}
     with open(OUT, "w") as fh:
         json.dump(payload, fh, indent=1)

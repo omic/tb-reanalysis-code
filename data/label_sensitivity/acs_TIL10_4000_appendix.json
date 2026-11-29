@@ -1,0 +1,100 @@
+{
+ "cohort": "acs",
+ "ref": "TIL10",
+ "spec": "risk6",
+ "nperm": 4000,
+ "seed": 909,
+ "n_runs": 351,
+ "n_clusters": 142,
+ "q": 4,
+ "K": 6,
+ "cases": 110,
+ "cap": 0,
+ "cap_seed": 7,
+ "runs_per_cluster": 2.4718,
+ "arms": {
+  "LRT_run": {
+   "rate": 0.402,
+   "lo": 0.3868053852171238,
+   "hi": 0.4171946147828762,
+   "n": 4000,
+   "observed_p": 0.00042186890438236066
+  },
+  "W_run_iid": {
+   "rate": 0.374,
+   "lo": 0.3590049111506467,
+   "hi": 0.3889950888493533,
+   "n": 4000,
+   "observed_p": 0.0009567516778963119
+  },
+  "W_run_hc0": {
+   "rate": 0.3895,
+   "lo": 0.37438797578416444,
+   "hi": 0.4046120242158356,
+   "n": 4000,
+   "observed_p": 0.000702093557937371
+  },
+  "W_clu_cr0": {
+   "rate": 0.06775,
+   "lo": 0.059961623790866295,
+   "hi": 0.07553837620913371,
+   "n": 4000,
+   "observed_p": 0.02622387354750622
+  },
+  "W_clu_cr0s": {
+   "rate": 0.061,
+   "lo": 0.053583076675601936,
+   "hi": 0.06841692332439805,
+   "n": 4000,
+   "observed_p": 0.028951189159219442
+  },
+  "W_clu_cr2": {
+   "rate": 0.04975,
+   "lo": 0.04301183630541674,
+   "hi": 0.05648816369458327,
+   "n": 4000,
+   "observed_p": 0.0389031540495901
+  }
+ },
+ "label_treatment": {
+  "treatment": "appendix",
+  "excluded": [
+   "07_0407",
+   "09_0529"
+  ],
+  "relabelled": [
+   {
+    "participant": "07_0561",
+    "from": [
+     0
+    ],
+    "to": 1,
+    "samples": 1
+   },
+   {
+    "participant": "09_0569",
+    "from": [
+     0
+    ],
+    "to": 1,
+    "samples": 1
+   }
+  ],
+  "geo_internal": [
+   "07_0407",
+   "09_0529"
+  ],
+  "geo_vs_appendix": [
+   "07_0561",
+   "09_0569"
+  ],
+  "appendix_source": "C:/Users/PAVILION/olamide/tb-reanalysis-data\\appendix_labels.tsv",
+  "appendix_status": "performed against 144 appendix rows",
+  "n_participants": 142,
+  "n_samples": 351,
+  "n_cases": 110,
+  "n_case_participants": 40
+ },
+ "label_treatment_note": null,
+ "script": "unit_vs_statistic.py"
+}

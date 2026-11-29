@@ -35,7 +35,11 @@ THE STRATUM, and the asymmetry between cohorts, which is a property of the
 deposits and not a choice:
 
   ACS       zak_bin, the Demographic Bin from Zak's Supplementary Appendix 2.
-            32 strata, 23 with both cases and controls, 10^22.7 relabelings.
+            32 strata, 22 with both cases and controls, 10^21.96 relabelings on
+            the 142-participant analysis set. Over all 144, before the pair with
+            contradictory deposit labels is excluded, it is 23 and 10^22.74; the
+            figures quoted here before 2026-11-28 were those, which is why the
+            supplement discloses them.
             NOT the deposit's own `bin` field: that one is non-constant within
             participant for 13 of 144 participants, and the two disagree on 15
             of 355 rows. The deposit's copy of its own design variable does not

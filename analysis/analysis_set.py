@@ -40,8 +40,39 @@ than named by hand.
     import analysis_set
     r = analysis_set.apply(r, "participant_id", BASE)
 
+THE THREE LABEL TREATMENTS, and why they are selectable.
+
+`TB_LABEL_TREATMENT` chooses how the four conflicted participants are handled.
+The manuscript reports the sensitivity of its headline results to all three, so
+all three have to be runnable from committed code; a table of numbers no script
+can produce is the thing this paper objects to.
+
+  geo          (default) Exclude the GEO-internal pair, retain the
+               appendix-contradicted pair with GEO's label. 142 participants,
+               351 ACS runs. The manuscript's primary set.
+  exclude_all  Exclude all four. 140 participants, 349 ACS runs. The
+               conservative reading: no participant whose label anything
+               contradicts contributes to any result.
+  appendix     Exclude the GEO-internal pair, and take the APPENDIX's label for
+               the appendix-contradicted pair, which flips both from control to
+               progressor. 142 participants, 351 runs, two relabelled.
+
+`appendix` is the only treatment that changes an outcome, and it is the reason
+`apply()` takes the outcome column. A treatment that was asked for and silently
+not performed would write a result file labelled `appendix` holding GEO numbers,
+which is this paper's own subject matter, so every way that can fail ABORTS:
+a missing `appendix_labels.tsv`, a missing outcome column, or a participant the
+appendix does not cover. Fail-open is right for a DIAGNOSTIC; it is wrong for a
+treatment a result file will be named after.
+
+`applied()` returns what `apply()` actually did, derived from the run rather
+than from the treatment name, so a result file records the executed treatment
+and not the intended one.
+
 Set `TB_ANALYSIS_SET=144` to keep the excluded pair, which is only useful for
-showing what the exclusion changes. The default is the manuscript's primary set.
+showing what the exclusion changes. It is refused together with a non-default
+treatment, because the combination is a fourth handling of the four that nobody
+has specified and guessing one is how a 144 run came to be reported as 142.
 """
 import os as _os
 import sys as _sys
@@ -50,6 +81,41 @@ import pandas as pd
 
 _CACHE = {}
 _ANNOUNCED = set()
+_APPLIED = {}
+
+TREATMENTS = ("geo", "exclude_all", "appendix")
+
+
+def treatment():
+    """The selected label treatment, validated.
+
+    An unrecognised value aborts rather than defaulting to `geo`: a typo that
+    silently selects the primary set would attribute primary-set numbers to a
+    sensitivity arm.
+    """
+    t = _os.environ.get("TB_LABEL_TREATMENT", "geo").strip().lower()
+    if t not in TREATMENTS:
+        raise SystemExit(
+            "ABORT: TB_LABEL_TREATMENT=%r is not one of %s. Refusing to fall back "
+            "to the default, because a sensitivity run that quietly becomes the "
+            "primary run is indistinguishable from the primary run in its output."
+            % (t, ", ".join(TREATMENTS)))
+    return t
+
+
+def applied(base):
+    """What `apply()` actually did, for a result file to record.
+
+    Raises if `apply()` has not run for this base. The declaration therefore
+    cannot be written by a caller that never applied a treatment, which is how
+    a `matched_on` field comes to describe an intent instead of an execution.
+    """
+    if base not in _APPLIED:
+        raise SystemExit(
+            "ABORT: analysis_set.applied() called before analysis_set.apply(). "
+            "The treatment record is derived from the application, not from the "
+            "environment, so there is nothing truthful to report yet.")
+    return dict(_APPLIED[base])
 
 
 def _announce(base, c):
@@ -174,23 +240,114 @@ def _find_appendix(base):
     return None
 
 
-def apply(df, col, base, quiet=False):
-    """Drop the GEO-internal label conflicts, unless TB_ANALYSIS_SET=144.
+def appendix_map(base):
+    """The appendix's own progressor flag per participant, or None if absent.
 
-    The retained appendix conflicts are printed, not dropped. A run that keeps
-    them says so on its own output rather than leaving it to the reader to know.
+    Separate from `label_conflicts` on purpose: that function needs only the
+    disagreement, while the `appendix` treatment needs the value to assign.
     """
+    path = _find_appendix(base)
+    if path is None:
+        return None
+    a = pd.read_csv(path, sep="	", comment="#")
+    return {str(k): int(v) for k, v in zip(a["participant_id"],
+                                           a["appendix_progressor"])}
+
+
+def apply(df, col, base, quiet=False, ycol="y"):
+    """Apply the selected label treatment, and record what was applied.
+
+    `geo` drops the GEO-internal pair and prints the retained appendix conflicts
+    rather than dropping them. `exclude_all` drops all four. `appendix` drops the
+    GEO-internal pair and rewrites `ycol` for the appendix-contradicted pair.
+
+    Every failure mode of the `appendix` arm aborts; see the module docstring.
+    """
+    t = treatment()
     c = label_conflicts(base)
     _announce(base, c)
-    if _os.environ.get("TB_ANALYSIS_SET", "142") == "144":
+    keep144 = _os.environ.get("TB_ANALYSIS_SET", "142") == "144"
+    if keep144 and t != "geo":
+        raise SystemExit(
+            "ABORT: TB_ANALYSIS_SET=144 with TB_LABEL_TREATMENT=%s. Keeping the "
+            "GEO-internal pair while also re-treating the four is a handling "
+            "nobody has specified: the GEO-internal pair has no single label to "
+            "keep or to overwrite, which is why it is excluded. Pick one." % t)
+
+    before = (int(df[col].nunique()), int(len(df)))
+    rec = {"treatment": t, "excluded": [], "relabelled": [],
+           "geo_internal": list(c["geo_internal"]),
+           "geo_vs_appendix": list(c["geo_vs_appendix"]),
+           "appendix_source": c["appendix_source"],
+           "appendix_status": c["appendix_status"]}
+
+    if keep144:
+        out = df.reset_index(drop=True)
         if not quiet:
             print(f"[analysis set] TB_ANALYSIS_SET=144: keeping all "
-                  f"{df[col].nunique()} participants, {len(df)} samples")
-        return df.reset_index(drop=True)
-    bad = c["geo_internal"]
-    out = df[~df[col].astype(str).isin(bad)].reset_index(drop=True)
-    if not quiet:
-        print(f"[analysis set] excluded {len(bad)} label-conflicted participants "
-              f"{bad}: {df[col].nunique()} -> {out[col].nunique()} participants, "
-              f"{len(df)} -> {len(out)} samples")
+                  f"{out[col].nunique()} participants, {len(out)} samples")
+    else:
+        if t == "exclude_all":
+            bad = sorted(set(c["geo_internal"]) | set(c["geo_vs_appendix"]))
+        else:
+            bad = list(c["geo_internal"])
+        out = df[~df[col].astype(str).isin(bad)].reset_index(drop=True)
+        rec["excluded"] = bad
+
+        if t == "appendix":
+            if c["appendix_source"] is None:
+                raise SystemExit(
+                    "ABORT: TB_LABEL_TREATMENT=appendix, but the appendix labels "
+                    "could not be read. %s This treatment IS the appendix's "
+                    "labels; without them there is nothing to apply, and "
+                    "continuing would write an appendix-labelled result holding "
+                    "GEO's numbers." % c["appendix_status"])
+            if ycol not in out.columns:
+                raise SystemExit(
+                    "ABORT: TB_LABEL_TREATMENT=appendix needs the outcome column "
+                    "%r to rewrite it, and the frame passed to apply() has only "
+                    "%r. Pass ycol= if this caller names it differently."
+                    % (ycol, list(out.columns)[:12]))
+            amap = appendix_map(base)
+            flips = []
+            for pid in c["geo_vs_appendix"]:
+                if pid not in amap:
+                    raise SystemExit(
+                        "ABORT: %s is a GEO-vs-appendix conflict with no row in "
+                        "appendix_labels.tsv. That is contradictory and means the "
+                        "two arms were read from different files." % pid)
+                m = out[col].astype(str) == pid
+                if not m.any():
+                    continue
+                was = sorted({int(v) for v in out.loc[m, ycol]})
+                out.loc[m, ycol] = int(amap[pid])
+                flips.append({"participant": pid, "from": was,
+                              "to": int(amap[pid]), "samples": int(m.sum())})
+            rec["relabelled"] = flips
+            if not flips:
+                raise SystemExit(
+                    "ABORT: TB_LABEL_TREATMENT=appendix relabelled nothing. The "
+                    "conflict list names %r, so a no-op here means the frame's %r "
+                    "values do not match the participant map's spelling."
+                    % (c["geo_vs_appendix"], col))
+
+        if not quiet:
+            msg = (f"[analysis set] treatment={t}: excluded {len(bad)} "
+                   f"participant(s) {bad}: {before[0]} -> {out[col].nunique()} "
+                   f"participants, {before[1]} -> {len(out)} samples")
+            if rec["relabelled"]:
+                msg += ("; relabelled "
+                        + ", ".join("%s %s->%d (%d sample%s)"
+                                    % (f["participant"], f["from"], f["to"],
+                                       f["samples"], "" if f["samples"] == 1 else "s")
+                                    for f in rec["relabelled"]))
+            print(msg)
+
+    rec["n_participants"] = int(out[col].nunique())
+    rec["n_samples"] = int(len(out))
+    if ycol in out.columns:
+        rec["n_cases"] = int(out[ycol].sum())
+        rec["n_case_participants"] = int(out.groupby(out[col].astype(str))[ycol]
+                                         .max().sum())
+    _APPLIED[base] = rec
     return out
