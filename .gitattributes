@@ -1,0 +1,26 @@
+# Line endings are pinned here, and the reason is worth keeping.
+#
+# The published deposit archives for v1.0.0 to v1.0.2 are LF throughout, because
+# they were GitHub zipballs of a repository that stores LF. On 2026-11-29 the first
+# v1.0.3 build was made with `git archive` on a machine where core.autocrlf=true,
+# and with no .gitattributes to override it every text file came out CRLF. Nothing
+# about the content had changed, but every text file in the version diff would have
+# looked rewritten, and a reader comparing two deposit versions would have had no
+# way to tell a real edit from a line-ending flip.
+#
+# `eol=lf` makes the archive and the checkout independent of whoever builds them.
+# Pin it rather than relying on a build command, because the build command is the
+# thing that was wrong.
+
+*               text=auto eol=lf
+
+# Binary, so never touched by eol conversion. text=auto detects most of these, but
+# an explicit marker cannot be wrong, and a corrupted PNG in a deposit is the kind
+# of defect nobody looks for.
+*.png           binary
+*.gz            binary
+*.xlsx          binary
+*.pdf           binary
+
+# Notebooks are JSON and diff badly, but they are text and must stay LF.
+*.ipynb         text eol=lf
