@@ -11,4 +11,18 @@ redistributed under the GNU General Public License v3.0. Those terms permit
 redistribution with attribution and a licence notice. Cite Finotello et al.
 2019 if you use it. See data/README.md.
 
+SECOND EXCEPTION, stated 2026-11-29 because the blanket sentence below used to
+cover it by omission:
+
+  data/participant_map_zak144.tsv
+
+It is a derived table of factual run-to-participant correspondences, extracted
+from SupTab6_RNASeqMetadata of the original study's Supplementary Appendix 2
+(Zak et al., Lancet 2016, doi:10.1016/S0140-6736(15)01316-1). It is not a
+reproduction of the appendix document. We assert no copyright in the
+correspondences; the appendix itself remains the publisher's. The same mapping is
+also distributed in Bioconductor's curatedTBData. The MIT grant below covers our
+code and the files we produced, and does not purport to license that third-party
+table.
+
 Everything else in this repository is MIT, Copyright (c) 2026 Omic Inc.

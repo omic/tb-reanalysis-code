@@ -30,10 +30,25 @@ import sys
 # A numeric token: an optional sign, digits, optional decimals, optional exponent,
 # optionally followed by a percent sign. Captures 0.785, -0.0146, 1.4e-05, 39.4%.
 #
-# The leading (?<![A-Za-z]) drops digits that are part of a name rather than a
+# The leading lookbehind drops digits that are part of a NAME rather than a
 # measurement: recount3, LM22, TIL10, RISK6geo, CR0, GSE79362, SRP071965, GENCODE v26.
 # Without it, a sentence that merely mentions a tool registers as a changed number.
-TOKEN = re.compile(r"(?<![A-Za-z])[-+−]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?%?")
+#
+# [FIXED 2026-11-29.] It used to be (?<![A-Za-z]), which inspects ONE character and
+# so only blocked a name's FIRST digit. The regex engine then restarted inside the
+# number: TIL10 yielded 0, LM22 yielded 2, GSE79362 yielded 9362 and GENCODE v26
+# yielded 6, so four of the eight names this comment lists as excluded were not
+# excluded at all, and the comment had been wrong since the file was written. The
+# effect is noise in both directions, a name registering as a number and a name's
+# value being reported truncated, and it appears whenever a NAME's occurrence count
+# changes between two revisions. Blocking a preceding DIGIT as well as a preceding
+# letter is what makes the lookbehind mean what the comment says.
+#
+# Version strings are deliberately still tokenised: "Python 3.12.11" yields 3.12 and
+# 11, because they sit after a space and are real digits in the text. They are stable
+# across a writing pass, so they are harmless, and suppressing them would need a
+# vocabulary of tool names rather than a character class.
+TOKEN = re.compile(r"(?<![A-Za-z0-9])[-+−]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?%?")
 
 # Markdown and citation scaffolding that carries no scientific number.
 TABLE_RULE = re.compile(r"^\s*\|?[\s|:-]+\|[\s|:-]*$")

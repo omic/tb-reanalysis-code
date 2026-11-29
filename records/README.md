@@ -9,6 +9,7 @@ a citation in the supplement resolves to something a reader can open.
 | `superseded-estimates-2026-11-19.md` | the figures removed from the manuscript on 19 November, computed at the superseded 198-participant grouping, preserved because they were run |
 | `lm22-discrepancy-resolved-2026-11-18.md` | how the LM22 deconvolution discrepancy was traced and resolved |
 | `independent-review-response-2026-11-17.md` | the response to independent review, including the commands that fetch each public input |
+| `AUDIT-ADJUDICATION-2026-11-24.md` | the literature audit at the level it was adjudicated: four passes and their counts, inter-rater agreement and Cohen's kappa against the blinded second reader, and the basis for each of the seven adjudicated disagreements. Added 2026-11-29 because the deposit shipped `analysis/audit/apply_adjudication.py` and not the record of what it adjudicated, which is the gap this paper's own argument is about |
 
 **One record the supplement used to cite is deliberately absent.**
 `replication_check.md`, the warning page for the 882-gene background null, is not
