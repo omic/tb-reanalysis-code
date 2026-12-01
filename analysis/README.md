@@ -228,9 +228,9 @@ primary result depends on them.
 | `bin_forensics.py` | tests (and rejects) the matched-set reading: integer age, case-free bins, bin-vs-demographics |
 | `bin_forensics2.py` | which bins split a demographic cell; site-prefix check |
 | `bin_forensics3.py` | **the decisive test**: Spearman(bin number, mean age) = +0.985 |
-| `pseudo_risk6_4k.py` | Finding 2 at 4000 permutations (run-level 33.1%, clustered 6.6%) |
+| `pseudo_risk6_4k.py` | Finding 2 at 4000 permutations, four-term specification (run-level 39.4%, clustered 6.4%). **[CORRECTED 2026-12-01, was "run-level 33.1%, clustered 6.6%".]** Those were the 198-participant grouping that the mapping correction of 2026-11-17 superseded |
 | `strat_perm.py` | within-stratum against unstratified permutation. [CORRECTED 2026-11-27, was annotated "they agree".] At 2000 replicates on `zak_bin` the RUN-LEVEL rates agree, 40.4% against 40.0%, and the CLUSTERED rates do not: 7.2% [6.1, 8.4] unstratified against 5.4% [4.4, 6.4] within stratum, where only the second contains the nominal 5% |
-| `cr2_test.py` | CR2 / Bell-McCaffrey small-sample correction: 5.1% vs CR0 6.1% |
+| `cr2_test.py` | CR2 / Bell-McCaffrey small-sample correction over 2000 permutations: CR2 4.3% against CR0 5.7%. **[CORRECTED 2026-12-01, was "5.1% vs CR0 6.1%".]** Those were the 198-participant grouping. The permutation count is stated because this row is at 2000 while the row above is at 4000 |
 | `audit/audit_table.py` | the literature audit -> `supplementary_audit_table.csv` |
 | `audit/*.py` | PMC retrieval, accession-context extraction, quote verification |
 
