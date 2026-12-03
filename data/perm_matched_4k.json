@@ -1,0 +1,67 @@
+{
+  "permutations": 4000,
+  "seed": 101,
+  "runs": 351,
+  "participants": 142,
+  "estimator": "statsmodels cov_type=cluster, manual Wald vs chi2",
+  "observed": {
+    "four_term_risk6geo": {
+      "run_level_p": 0.0006063976913087483,
+      "clustered_p": 0.03463482813692815
+    },
+    "six_term_surrogate": {
+      "run_level_p": 0.0008942688963347605,
+      "clustered_p": 0.0810787136308916
+    }
+  },
+  "specifications": {
+    "four_term_risk6geo": {
+      "tested_terms": 4,
+      "run_level": {
+        "rate_pct": 39.2,
+        "ci_pct": [
+          37.7,
+          40.8
+        ],
+        "rejections": 1570,
+        "replicates": 4000,
+        "rate_exact": 39.25
+      },
+      "clustered": {
+        "rate_pct": 5.9,
+        "ci_pct": [
+          5.2,
+          6.7
+        ],
+        "rejections": 237,
+        "replicates": 4000,
+        "rate_exact": 5.925
+      },
+      "inflation_run_level_x": 7.8
+    },
+    "six_term_surrogate": {
+      "tested_terms": 6,
+      "run_level": {
+        "rate_pct": 52.3,
+        "ci_pct": [
+          50.7,
+          53.8
+        ],
+        "rejections": 2091,
+        "replicates": 4000,
+        "rate_exact": 52.275
+      },
+      "clustered": {
+        "rate_pct": 8.2,
+        "ci_pct": [
+          7.4,
+          9.1
+        ],
+        "rejections": 329,
+        "replicates": 4000,
+        "rate_exact": 8.225
+      },
+      "inflation_run_level_x": 10.5
+    }
+  }
+}
