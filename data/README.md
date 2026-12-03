@@ -74,6 +74,45 @@ containing the three **withdrawn** values and none of the published ones. A
 with empty `schemes` blocks. `--selfcheck` now writes
 `permutation_pvalue_selfcheck.json` instead.
 
+## perm_matched_4k.json
+
+The null rejection rates the manuscript reports for both permutation
+specifications, from one matched run. Written by `analysis/perm_matched_4k.py`.
+
+Both specifications are evaluated on the SAME participant-level permutation of
+outcome, 4000 replicates from a generator seeded 101 at the start of the loop,
+over the 142-participant analysis set (351 runs). The estimators are the
+manuscript's: a run-level likelihood-ratio test against chi-square, and
+statsmodels' clustered covariance with a manual Wald statistic against
+chi-square, formed as `analysis/gt_cluster.py` forms it.
+
+| specification | tested terms | run-level | clustered |
+|---|---|---|---|
+| four-term RISK6geo | 4 | 39.2% [37.7, 40.8] | 5.9% [5.2, 6.7] |
+| six-term surrogate | 6 | 52.3% [50.7, 53.8] | 8.2% [7.4, 9.1] |
+
+Intervals are 1.96*sqrt(p(1-p)/n) on 4000 replicates. The file also carries the
+observed p-values for each specification under both estimators, the rejection
+counts behind each rate, and the run-level inflation factor against the nominal
+5%.
+
+This file exists because the two specifications' rates were previously taken
+from two different sources. The four-term rates came from `figure_inputs.py`,
+whose permutations draw from a module-level generator that the cross-validation
+and bootstrap running earlier in the same process had already advanced, so the
+rates depended on how much work preceded them. The six-term rates had no
+identifiable source at this permutation count. Both now come from here.
+
+`analysis/pseudo_risk6_4k.py` still reports the four-term specification on its
+own draw, at 39.4% and 6.4%. That is a different permutation draw of the same
+method, not a disagreement.
+
+Regenerate it with `TB_DATA_DIR` pointing at the input directory:
+
+```bash
+PYTHONPATH=analysis TB_DATA_DIR=/path/to/inputs python3 analysis/perm_matched_4k.py
+```
+
 ## controlled_contrast/
 
 The result files behind Supplementary S4a and S4b and the observed p-values in
